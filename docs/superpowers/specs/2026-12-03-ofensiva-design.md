@@ -222,9 +222,13 @@ gravadas de forma idempotente quando o cálculo as detecta.
 ## 10. Contas que o Lucas vai criar (com passo a passo na hora)
 GitHub (se ainda não tiver), Supabase, Vercel e, se o limite de e-mails exigir, Resend.
 
-## 11. Em aberto
-- Gestão do grupo: sair do grupo, admin remover membro, transferir admin, gerar novo código de
-  convite. Aguardando resposta.
+## 11. Gestão do grupo (aprovado)
+- Qualquer membro pode sair do grupo. O admin só sai depois de transferir o cargo, a não ser que
+  seja o último membro.
+- O admin pode remover um membro e gerar um novo código de convite; o código antigo deixa de valer.
+- O admin pode transferir o cargo para outro membro.
+- Quem sai ou é removido tem `saiu_em` preenchido. O histórico fica guardado e a pessoa deixa de
+  participar dos cálculos do grupo a partir da semana seguinte.
 
 ## 12. Deixado para quem implementa
 Layout e animações, textos das dicas e do treino mínimo, lista de emojis de reação, biblioteca de
