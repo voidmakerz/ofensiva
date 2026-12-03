@@ -178,8 +178,16 @@ begin
     raise exception 'ja_tem_grupo';
   end if;
 
-  select * into grupo from public.groups g where g.codigo_convite = codigo;
+  -- trava o grupo para serializar com sair_do_grupo
+  select * into grupo from public.groups g where g.codigo_convite = codigo for update;
   if not found then
+    raise exception 'codigo_invalido';
+  end if;
+  -- grupo sem membros ativos está morto: o código antigo não vale mais
+  if not exists (
+    select 1 from public.group_members gm
+    where gm.group_id = grupo.id and gm.saiu_em is null
+  ) then
     raise exception 'codigo_invalido';
   end if;
 
@@ -202,7 +210,16 @@ as $$
 declare
   uid uuid := public.exigir_perfil();
   eu public.group_members;
+  gid uuid;
 begin
+  select gm.group_id into gid from public.group_members gm
+  where gm.user_id = uid and gm.saiu_em is null;
+  if not found then
+    raise exception 'sem_grupo';
+  end if;
+
+  -- trava o grupo (mesma ordem de entrar_no_grupo) e relê a própria linha
+  perform 1 from public.groups g where g.id = gid for update;
   select * into eu from public.group_members gm
   where gm.user_id = uid and gm.saiu_em is null
   for update;

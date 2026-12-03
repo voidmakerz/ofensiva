@@ -1,5 +1,5 @@
 begin;
-select plan(45);
+select plan(48);
 
 -- Usuários: A, B, C com perfil; D sem perfil.
 insert into auth.users (id, email) values
@@ -102,6 +102,14 @@ select set_config('t.codigo3', public.gerar_novo_codigo(), false);
 select isnt(current_setting('t.codigo3'), current_setting('t.codigo2'), 'código mudou');
 select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000002","role":"authenticated"}', true);
 select throws_ok($$select public.entrar_no_grupo(current_setting('t.codigo2'))$$, 'P0001', 'codigo_invalido', 'código antigo inválido');
+
+-- Grupo abandonado não aceita o código antigo
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select set_config('t.codigo4', (select codigo_convite from public.groups where id = public.meu_grupo_id()), false);
+select lives_ok($$select public.sair_do_grupo()$$, 'A sai como último membro');
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000002","role":"authenticated"}', true);
+select throws_ok($$select public.entrar_no_grupo(current_setting('t.codigo4'))$$, 'P0001', 'codigo_invalido', 'grupo sem membros ativos: codigo_invalido');
+select is((select count(*) from public.group_members where user_id = 'bbbbbbbb-0000-0000-0000-000000000002' and saiu_em is null), 0::bigint, 'B sem vínculo ativo');
 
 select * from finish();
 rollback;
