@@ -13,11 +13,15 @@ export async function atualizarSessao(request: NextRequest): Promise<NextRespons
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet, headers) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           supabaseResponse = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options),
+          );
+          // Respostas com cookies de sessão não podem ser cacheadas por CDN/proxy.
+          Object.entries(headers).forEach(([chave, valor]) =>
+            supabaseResponse.headers.set(chave, valor),
           );
         },
       },

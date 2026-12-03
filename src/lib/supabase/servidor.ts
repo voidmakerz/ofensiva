@@ -20,7 +20,8 @@ export async function criarClienteServidor(): Promise<SupabaseClient<Database>> 
               cookieStore.set(name, value, options),
             );
           } catch {
-            // Chamado de um Server Component: ignorar, o proxy renova a sessão.
+            // Chamado de um Server Component: não dá para gravar cookies nem cabeçalhos aqui.
+            // O proxy renova a sessão e aplica os cabeçalhos anti-cache (Cache-Control etc.).
           }
         },
       },
