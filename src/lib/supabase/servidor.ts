@@ -2,6 +2,7 @@ import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import type { Database } from "./database.types";
 
 export async function criarClienteServidor(): Promise<SupabaseClient<Database>> {
@@ -31,7 +32,10 @@ export async function criarClienteServidor(): Promise<SupabaseClient<Database>> 
 }
 
 // Memorizado por requisição (React.cache): páginas chamam várias vezes ao montar a tela.
+// connection(): com partialPrefetching o prefetch de runtime já tem cookies, e o getClaims()
+// lê Date.now() (validade do JWT). Os dados de sessão ficam só para a requisição de verdade.
 export const usuarioAtual = cache(async (): Promise<{ id: string; email: string } | null> => {
+  await connection();
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims?.sub) return null;

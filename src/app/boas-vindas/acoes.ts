@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { destinoAposAcao } from "@/lib/grupo";
 import { criarClienteServidor, usuarioAtual } from "@/lib/supabase/servidor";
 import { mensagemDeErro } from "@/lib/erros";
 import { fotoPathValido, modalidadeValida } from "@/lib/modalidades";
@@ -47,5 +48,5 @@ export async function salvarPerfil(
     await supabase.storage.from("avatares").remove([atual.foto_path]);
   }
 
-  redirect(caminhoSeguro(String(formData.get("proximo") ?? "")));
+  redirect(await destinoAposAcao(caminhoSeguro(String(formData.get("proximo") ?? ""))));
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { destinoObrigatorio } from "./roteamento";
+import { destinoFinal, destinoObrigatorio } from "./roteamento";
 
 const tudo = { logado: true, temPerfil: true, temGrupo: true };
 
@@ -59,5 +59,21 @@ describe("destinoObrigatorio", () => {
     expect(proximo1).toBe("/convite/K7PQ2M");
     const url2 = destinoObrigatorio({ logado: true, temPerfil: false, temGrupo: false }, proximo1!)!;
     expect(new URL(url2, "http://x").searchParams.get("proximo")).toBe("/convite/K7PQ2M");
+  });
+});
+
+describe("destinoFinal", () => {
+  it("sem pendência, vai para o próprio proximo", () => {
+    expect(destinoFinal(tudo, "/perfil")).toBe("/perfil");
+    expect(destinoFinal({ logado: true, temPerfil: true, temGrupo: false }, "/convite/K7PQ2M")).toBe(
+      "/convite/K7PQ2M",
+    );
+  });
+
+  it("já aplica a guarda: nunca devolve uma rota que redirecionaria", () => {
+    expect(destinoFinal({ logado: true, temPerfil: false, temGrupo: false }, "/")).toBe(
+      "/boas-vindas?proximo=%2F",
+    );
+    expect(destinoFinal({ logado: true, temPerfil: true, temGrupo: false }, "/")).toBe("/grupo");
   });
 });

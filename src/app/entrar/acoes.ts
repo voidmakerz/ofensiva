@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { destinoAposAcao } from "@/lib/grupo";
 import { criarClienteServidor } from "@/lib/supabase/servidor";
 import { mensagemDeErro } from "@/lib/erros";
 import {
@@ -96,7 +97,7 @@ async function confirmarCodigo(formData: FormData): Promise<EstadoEntrar> {
   }
 
   await esquecerEmailPendente();
-  redirect(caminhoSeguro(String(formData.get("proximo") ?? "")));
+  redirect(await destinoAposAcao(caminhoSeguro(String(formData.get("proximo") ?? ""))));
 }
 
 async function usarOutroEmail(anterior: EstadoEntrar): Promise<EstadoEntrar> {

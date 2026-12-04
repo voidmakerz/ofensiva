@@ -12,3 +12,13 @@ export function destinoObrigatorio(estado: EstadoAcesso, caminho: string): strin
   if (!estado.temGrupo && !livreDeGrupo(caminho)) return "/grupo";
   return null;
 }
+
+// Para onde uma action deve redirecionar: o próprio caminho ou a etapa que falta.
+// As actions já mandam para o destino final para o cliente nunca navegar até uma rota
+// que redireciona durante a renderização. Com cacheComponents, o Next guarda a rota
+// anterior num <Activity> oculto, junto com o estado do RedirectBoundary. Ao voltar a
+// ela, o redirecionamento antigo é refeito (por exemplo, "/" mandava de novo para
+// /boas-vindas depois de salvar o perfil).
+export function destinoFinal(estado: EstadoAcesso, caminho: string): string {
+  return destinoObrigatorio(estado, caminho) ?? caminho;
+}

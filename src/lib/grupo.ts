@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { criarClienteServidor, usuarioAtual } from "@/lib/supabase/servidor";
 import type { Tables } from "@/lib/supabase/database.types";
 import { buscarMeuPerfil, type Profile } from "@/lib/perfil";
-import { destinoObrigatorio } from "@/lib/roteamento";
+import { destinoFinal, destinoObrigatorio, type EstadoAcesso } from "@/lib/roteamento";
 
 export type Group = Tables<"groups">;
 export type Membro = Tables<"group_members">;
@@ -72,15 +72,24 @@ export async function buscarMeuGrupo(): Promise<MeuGrupo | null> {
   };
 }
 
-// Guarda de página protegida: redireciona conforme destinoObrigatorio ou devolve o contexto.
-export async function exigirAcesso(caminho: string) {
+async function carregarAcesso() {
   const usuario = await usuarioAtual();
   const perfil = usuario ? await buscarMeuPerfil() : null;
   const meuGrupo = perfil ? await buscarMeuGrupo() : null;
-  const destino = destinoObrigatorio(
-    { logado: !!usuario, temPerfil: !!perfil, temGrupo: !!meuGrupo },
-    caminho,
-  );
+  const estado: EstadoAcesso = { logado: !!usuario, temPerfil: !!perfil, temGrupo: !!meuGrupo };
+  return { usuario, perfil, meuGrupo, estado };
+}
+
+// Guarda de página protegida: redireciona conforme destinoObrigatorio ou devolve o contexto.
+export async function exigirAcesso(caminho: string) {
+  const { usuario, perfil, meuGrupo, estado } = await carregarAcesso();
+  const destino = destinoObrigatorio(estado, caminho);
   if (destino) redirect(destino);
   return { usuario: usuario!, perfil: perfil!, meuGrupo };
+}
+
+// Destino de um redirect de action, com a guarda já aplicada (ver destinoFinal).
+export async function destinoAposAcao(caminho: string): Promise<string> {
+  const { estado } = await carregarAcesso();
+  return destinoFinal(estado, caminho);
 }
