@@ -13,7 +13,15 @@ export function Reacoes({
   reacoes: ResumoReacao[];
   meu: boolean;
 }) {
-  const [otimista, alternarOtimista] = useOptimistic(reacoes, (estado, emoji: string) =>
+  // Estado confirmado pelo servidor. Ressincroniza quando o feed manda um resumo novo
+  // (ex.: ao reabrir a página, que fica em <Activity> e mantém o estado do cliente).
+  const [confirmado, setConfirmado] = useState(reacoes);
+  const [reacoesAnteriores, setReacoesAnteriores] = useState(reacoes);
+  if (reacoes !== reacoesAnteriores) {
+    setReacoesAnteriores(reacoes);
+    setConfirmado(reacoes);
+  }
+  const [otimista, alternarOtimista] = useOptimistic(confirmado, (estado, emoji: string) =>
     estado.map((r) =>
       r.emoji === emoji
         ? { ...r, minha: !r.minha, total: r.total + (r.minha ? -1 : 1) }
@@ -26,7 +34,7 @@ export function Reacoes({
   if (meu) {
     return (
       <ul className="flex flex-wrap gap-2 text-sm text-neutral-300">
-        {reacoes
+        {confirmado
           .filter((r) => r.total > 0)
           .map((r) => (
             <li key={r.emoji}>
@@ -42,10 +50,22 @@ export function Reacoes({
     startTransition(async () => {
       alternarOtimista(emoji);
       const resultado = await alternarReacao(checkinId, emoji);
-      if (resultado.erro) {
+      if (resultado.erro || resultado.ligada === null) {
+        // Erro: o otimista reverte sozinho para o estado confirmado.
         setErro(resultado.erro);
         setTimeout(() => setErro(null), 4000);
+        return;
       }
+      const ligada = resultado.ligada;
+      startTransition(() => {
+        setConfirmado((atual) =>
+          atual.map((r) =>
+            r.emoji === emoji
+              ? { ...r, minha: ligada, total: r.total - (r.minha ? 1 : 0) + (ligada ? 1 : 0) }
+              : r,
+          ),
+        );
+      });
     });
   }
 
