@@ -1,8 +1,19 @@
-export type EstadoAcesso = { logado: boolean; temPerfil: boolean; temGrupo: boolean };
+export type EstadoAcesso = {
+  logado: boolean;
+  temPerfil: boolean;
+  temGrupo: boolean;
+  temRotina: boolean;
+};
 
 function livreDeGrupo(caminho: string): boolean {
   const p = caminho.split(/[?#]/)[0];
   return p === "/grupo" || p === "/convite" || p.startsWith("/convite/");
+}
+
+// Rotas que a pessoa pode abrir mesmo sem rotina definida.
+function livreDeRotina(caminho: string): boolean {
+  const p = caminho.split(/[?#]/)[0];
+  return p === "/rotina" || p === "/perfil" || livreDeGrupo(caminho);
 }
 
 export function destinoObrigatorio(estado: EstadoAcesso, caminho: string): string | null {
@@ -10,6 +21,7 @@ export function destinoObrigatorio(estado: EstadoAcesso, caminho: string): strin
   if (!estado.logado) return `/entrar?proximo=${proximo}`;
   if (!estado.temPerfil) return `/boas-vindas?proximo=${proximo}`;
   if (!estado.temGrupo && !livreDeGrupo(caminho)) return "/grupo";
+  if (!estado.temRotina && !livreDeRotina(caminho)) return `/rotina?proximo=${proximo}`;
   return null;
 }
 

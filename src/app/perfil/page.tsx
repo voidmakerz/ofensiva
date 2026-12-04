@@ -38,6 +38,12 @@ async function Conteudo() {
       </section>
 
       <section className={secao}>
+        <Link href="/rotina" className="font-medium underline">
+          Minha rotina
+        </Link>
+      </section>
+
+      <section className={secao}>
         <h2 className="text-xl font-semibold">
           Convite para {meuGrupo.grupo.nome}
         </h2>

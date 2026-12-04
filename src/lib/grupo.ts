@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { criarClienteServidor, usuarioAtual } from "@/lib/supabase/servidor";
 import type { Tables } from "@/lib/supabase/database.types";
 import { buscarMeuPerfil, type Profile } from "@/lib/perfil";
+import { buscarMinhaRotina } from "@/lib/rotina-servidor";
 import { destinoFinal, destinoObrigatorio, type EstadoAcesso } from "@/lib/roteamento";
 
 export type Group = Tables<"groups">;
@@ -76,7 +77,14 @@ async function carregarAcesso() {
   const usuario = await usuarioAtual();
   const perfil = usuario ? await buscarMeuPerfil() : null;
   const meuGrupo = perfil ? await buscarMeuGrupo() : null;
-  const estado: EstadoAcesso = { logado: !!usuario, temPerfil: !!perfil, temGrupo: !!meuGrupo };
+  // Rotina só importa a quem já tem grupo. Pendente sem vigente (não ocorre na prática) conta como sem rotina.
+  const rotina = meuGrupo ? await buscarMinhaRotina() : null;
+  const estado: EstadoAcesso = {
+    logado: !!usuario,
+    temPerfil: !!perfil,
+    temGrupo: !!meuGrupo,
+    temRotina: !!rotina?.vigente || !!rotina?.pendente,
+  };
   return { usuario, perfil, meuGrupo, estado };
 }
 

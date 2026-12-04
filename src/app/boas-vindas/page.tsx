@@ -17,7 +17,7 @@ async function Perfil({
 
   const usuario = await usuarioAtual();
   const voltar = destinoObrigatorio(
-    { logado: !!usuario, temPerfil: true, temGrupo: true },
+    { logado: !!usuario, temPerfil: true, temGrupo: true, temRotina: true },
     `/boas-vindas?proximo=${encodeURIComponent(destino)}`,
   );
   if (voltar) redirect(voltar);
