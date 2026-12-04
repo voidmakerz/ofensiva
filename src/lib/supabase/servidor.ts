@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
@@ -29,9 +30,10 @@ export async function criarClienteServidor(): Promise<SupabaseClient<Database>> 
   );
 }
 
-export async function usuarioAtual(): Promise<{ id: string; email: string } | null> {
+// Memorizado por requisição (React.cache): páginas chamam várias vezes ao montar a tela.
+export const usuarioAtual = cache(async (): Promise<{ id: string; email: string } | null> => {
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims?.sub) return null;
   return { id: data.claims.sub, email: typeof data.claims.email === "string" ? data.claims.email : "" };
-}
+});

@@ -13,42 +13,51 @@ export type MeuGrupo = {
   souAdmin: boolean;
 };
 
+// Erro do banco não é "sem grupo": lança para o error.tsx em vez de mandar para /grupo.
+function falhou(error: { message: string } | null, oque: string) {
+  if (error) throw new Error(`Falha ao buscar ${oque}: ${error.message}`);
+}
+
 // Só considera membros ativos (saiu_em nulo). Retorna null se a pessoa não está em um grupo.
 export async function buscarMeuGrupo(): Promise<MeuGrupo | null> {
   const usuario = await usuarioAtual();
   if (!usuario) return null;
   const supabase = await criarClienteServidor();
 
-  const { data: minha } = await supabase
+  const { data: minha, error: erroMinha } = await supabase
     .from("group_members")
     .select("group_id")
     .eq("user_id", usuario.id)
     .is("saiu_em", null)
     .maybeSingle();
+  falhou(erroMinha, "participação");
   if (!minha) return null;
 
-  const { data: grupo } = await supabase
+  const { data: grupo, error: erroGrupo } = await supabase
     .from("groups")
     .select("*")
     .eq("id", minha.group_id)
     .maybeSingle();
+  falhou(erroGrupo, "grupo");
   if (!grupo) return null;
 
-  const { data: membros } = await supabase
+  const { data: membros, error: erroMembros } = await supabase
     .from("group_members")
     .select("*")
     .eq("group_id", grupo.id)
     .is("saiu_em", null)
     .order("entrou_em", { ascending: true });
+  falhou(erroMembros, "membros");
   const ativos = membros ?? [];
 
-  const { data: perfis } = await supabase
+  const { data: perfis, error: erroPerfis } = await supabase
     .from("profiles")
     .select("*")
     .in(
       "id",
       ativos.map((m) => m.user_id),
     );
+  falhou(erroPerfis, "perfis");
   const porId = new Map((perfis ?? []).map((p) => [p.id, p]));
 
   const comPerfil = ativos.flatMap((m) => {

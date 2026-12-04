@@ -3,6 +3,7 @@ import { criarClienteServidor } from "@/lib/supabase/servidor";
 
 export async function POST(request: NextRequest) {
   const supabase = await criarClienteServidor();
-  await supabase.auth.signOut();
+  // Só esta sessão: sair no celular não desloga os outros aparelhos.
+  await supabase.auth.signOut({ scope: "local" });
   return NextResponse.redirect(new URL("/entrar", request.url), { status: 303 });
 }

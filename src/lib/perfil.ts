@@ -7,7 +7,13 @@ export async function buscarMeuPerfil(): Promise<Profile | null> {
   const usuario = await usuarioAtual();
   if (!usuario) return null;
   const supabase = await criarClienteServidor();
-  const { data } = await supabase.from("profiles").select("*").eq("id", usuario.id).maybeSingle();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", usuario.id)
+    .maybeSingle();
+  // Erro do banco não é "sem perfil": mandar para /boas-vindas esconderia a falha.
+  if (error) throw new Error(`Falha ao buscar o perfil: ${error.message}`);
   return data;
 }
 

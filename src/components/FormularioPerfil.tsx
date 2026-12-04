@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { criarClienteNavegador } from "@/lib/supabase/cliente";
 import { comprimirImagem } from "@/lib/imagem/comprimir";
 import { MODALIDADES, type Modalidade } from "@/lib/modalidades";
@@ -24,12 +24,29 @@ export function FormularioPerfil({
   modalidadeInicial,
   fotoUrlInicial,
 }: Props) {
+  // Nome controlado: o React 19 limpa campos não controlados quando a action termina.
+  const [nome, setNome] = useState(nomeInicial);
   const [modalidade, setModalidade] = useState<Modalidade | null>(modalidadeInicial);
   const [previa, setPrevia] = useState<string | null>(fotoUrlInicial);
+  const urlLocal = useRef<string | null>(null);
+
+  // Troca a prévia e libera a URL local (blob) anterior.
+  function mostrarPrevia(arquivo: File | null) {
+    if (urlLocal.current) URL.revokeObjectURL(urlLocal.current);
+    urlLocal.current = arquivo ? URL.createObjectURL(arquivo) : null;
+    setPrevia(urlLocal.current ?? fotoUrlInicial);
+  }
+
+  useEffect(
+    () => () => {
+      if (urlLocal.current) URL.revokeObjectURL(urlLocal.current);
+    },
+    [],
+  );
 
   // Comprime e envia a foto no navegador; o servidor só recebe o caminho.
   const [estado, enviar, enviando] = useActionState(
-    async (_anterior: EstadoPerfil, formData: FormData): Promise<EstadoPerfil> => {
+    async (anterior: EstadoPerfil, formData: FormData): Promise<EstadoPerfil> => {
       const arquivo = formData.get("foto");
       formData.delete("foto");
       if (arquivo instanceof File && arquivo.size > 0) {
@@ -42,10 +59,15 @@ export function FormularioPerfil({
           if (error) throw error;
           formData.set("foto_path", caminho);
         } catch {
+          mostrarPrevia(null);
           return { erro: "Não foi possível enviar a foto. Tente outra ou salve sem foto." };
         }
       }
-      return salvarPerfil(_anterior, formData);
+      const resultado = await salvarPerfil(anterior, formData);
+      // Com erro, o React limpa o campo de arquivo: a prévia volta para a foto salva,
+      // para ninguém salvar de novo achando que a foto nova continua escolhida.
+      if (resultado.erro) mostrarPrevia(null);
+      return resultado;
     },
     { erro: null },
   );
@@ -65,7 +87,8 @@ export function FormularioPerfil({
           type="text"
           autoComplete="given-name"
           maxLength={40}
-          defaultValue={nomeInicial}
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
           required
           className={campo}
         />
@@ -106,8 +129,7 @@ export function FormularioPerfil({
           type="file"
           accept="image/*"
           onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) setPrevia(URL.createObjectURL(f));
+            mostrarPrevia(e.target.files?.[0] ?? null);
           }}
           className="text-sm text-neutral-300 file:mr-3 file:rounded-lg file:border-0 file:bg-neutral-800 file:px-4 file:py-2 file:text-neutral-100"
         />

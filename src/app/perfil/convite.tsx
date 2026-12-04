@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+
+const semAssinatura = () => () => {};
 
 export function CompartilharConvite({
   codigo,
@@ -10,10 +12,12 @@ export function CompartilharConvite({
   codigoFormatado: string;
 }) {
   const [aviso, setAviso] = useState<string | null>(null);
-  // navigator.share só existe no navegador; lido na hora do clique/renderização do cliente.
-  const [podeCompartilhar] = useState(
-    () =>
-      typeof navigator !== "undefined" && typeof navigator.share === "function",
+  // navigator.share só existe no navegador. No servidor e na hidratação vale false (mesmo HTML
+  // dos dois lados); depois da hidratação o React troca para o valor do navegador.
+  const podeCompartilhar = useSyncExternalStore(
+    semAssinatura,
+    () => typeof navigator.share === "function",
+    () => false,
   );
 
   const link = () => `${window.location.origin}/convite/${codigo}`;
