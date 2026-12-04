@@ -3,3 +3,28 @@
 :root {
   color-scheme: dark;
 }
+
+/* Comemoração da meta da semana: entra com um leve "pulo". */
+@keyframes comemorar {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.comemorar {
+  animation: comemorar 600ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comemorar {
+    animation: none;
+  }
+}

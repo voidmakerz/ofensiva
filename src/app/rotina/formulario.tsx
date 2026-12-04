@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { plural } from "@/lib/plural";
 import { DIAS_SEMANA, validarDias } from "@/lib/rotina";
 import { salvarRotina, type EstadoRotina } from "./acoes";
 
@@ -51,7 +52,7 @@ export function FormularioRotina({
         </div>
       </fieldset>
 
-      <p className="text-lg font-medium">Meta semanal: {dias.length} dias</p>
+      <p className="text-lg font-medium">Meta semanal: {plural(dias.length, "dia", "dias")}</p>
       <p className="text-sm text-neutral-400">
         Fim de semana é opcional: marque só se pretende treinar.
       </p>
