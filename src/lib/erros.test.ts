@@ -1,5 +1,8 @@
+import { AuthApiError } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import { mensagemDeErro } from "./erros";
+
+const AGUARDE = "Aguarde um minuto antes de pedir outro código.";
 
 describe("mensagemDeErro", () => {
   it("traduz o código do banco", () => {
@@ -11,5 +14,24 @@ describe("mensagemDeErro", () => {
   it("usa a mensagem padrão para erros desconhecidos", () => {
     expect(mensagemDeErro(new Error("qualquer"))).toBe("Algo deu errado. Tente de novo.");
     expect(mensagemDeErro(null)).toBe("Algo deu errado. Tente de novo.");
+  });
+  it("pede para aguardar quando o Supabase limita o envio (429)", () => {
+    expect(
+      mensagemDeErro(
+        new AuthApiError("For security purposes, you can only request this after 59 seconds.", 429, "over_email_send_rate_limit"),
+      ),
+    ).toBe(AGUARDE);
+    expect(mensagemDeErro(new AuthApiError("Request rate limit reached", 429, "over_request_rate_limit"))).toBe(
+      AGUARDE,
+    );
+    expect(mensagemDeErro({ status: 429, message: "Too Many Requests" })).toBe(AGUARDE);
+    expect(mensagemDeErro({ code: "over_email_send_rate_limit", message: "email rate limit exceeded" })).toBe(
+      AGUARDE,
+    );
+  });
+  it("não trata outros erros de autenticação como limite", () => {
+    expect(mensagemDeErro(new AuthApiError("Token has expired or is invalid", 403, "otp_expired"))).toBe(
+      "Algo deu errado. Tente de novo.",
+    );
   });
 });

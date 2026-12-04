@@ -1,4 +1,5 @@
 const PADRAO = "Algo deu errado. Tente de novo.";
+const AGUARDE = "Aguarde um minuto antes de pedir outro código.";
 
 const MENSAGENS: Record<string, string> = {
   nao_autenticado: "Entre na sua conta para continuar.",
@@ -12,10 +13,13 @@ const MENSAGENS: Record<string, string> = {
   nome_invalido: "O nome deve ter de 1 a 40 caracteres.",
 };
 
+// Códigos do Supabase Auth para limite de envio/requisições (HTTP 429).
+const LIMITE = new Set(["over_email_send_rate_limit", "over_request_rate_limit"]);
+
 export function mensagemDeErro(e: unknown): string {
-  if (typeof e === "object" && e !== null && "message" in e) {
-    const codigo = (e as { message: unknown }).message;
-    if (typeof codigo === "string" && Object.hasOwn(MENSAGENS, codigo)) return MENSAGENS[codigo];
-  }
+  if (typeof e !== "object" || e === null) return PADRAO;
+  const { status, code, message } = e as { status?: unknown; code?: unknown; message?: unknown };
+  if (status === 429 || (typeof code === "string" && LIMITE.has(code))) return AGUARDE;
+  if (typeof message === "string" && Object.hasOwn(MENSAGENS, message)) return MENSAGENS[message];
   return PADRAO;
 }

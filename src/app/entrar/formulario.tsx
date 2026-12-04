@@ -1,27 +1,68 @@
 "use client";
 
 import { useActionState } from "react";
-import { confirmarCodigo, enviarCodigo, type EstadoEntrar } from "./acoes";
-
-const inicial: EstadoEntrar = { etapa: "email", email: "", erro: null, aviso: null };
+import { useFormStatus } from "react-dom";
+import type { EstadoEntrar } from "@/lib/entrar";
+import { acaoEntrar } from "./acoes";
 
 const campo =
   "w-full rounded-lg border border-neutral-700 bg-neutral-900 px-4 py-3 text-lg outline-none focus:border-neutral-400";
 const botao =
   "w-full rounded-lg bg-neutral-100 px-4 py-3 font-semibold text-neutral-950 disabled:opacity-50";
+const link = "w-full text-sm text-neutral-400 underline disabled:opacity-50";
 
-export function Formulario({ proximo }: { proximo: string }) {
-  const [estadoEnvio, enviar, enviando] = useActionState(enviarCodigo, inicial);
-  const [estadoConfirma, confirmar, confirmando] = useActionState(confirmarCodigo, inicial);
-  const [estadoReenvio, reenviar, reenviando] = useActionState(enviarCodigo, inicial);
+// Botão de envio que mostra o rótulo de espera só no formulário que está sendo enviado.
+function BotaoEnviar({
+  rotulo,
+  rotuloEnviando,
+  ocupado,
+  className,
+}: {
+  rotulo: string;
+  rotuloEnviando: string;
+  ocupado: boolean;
+  className: string;
+}) {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={ocupado} className={className}>
+      {pending ? rotuloEnviando : rotulo}
+    </button>
+  );
+}
 
-  // O estado mais recente de cada ação define a etapa; confirmação com erro mantém o código.
-  const email = estadoConfirma.email || estadoReenvio.email || estadoEnvio.email;
-  const noCodigo = estadoEnvio.etapa === "codigo" && estadoConfirma.etapa !== "email";
+function Mensagens({ estado }: { estado: EstadoEntrar }) {
+  return (
+    <>
+      {estado.erro && (
+        <p role="alert" className="text-sm text-red-400">
+          {estado.erro}
+        </p>
+      )}
+      {estado.aviso && (
+        <p role="status" className="text-sm text-green-400">
+          {estado.aviso}
+        </p>
+      )}
+    </>
+  );
+}
 
-  if (!noCodigo) {
+export function Formulario({
+  proximo,
+  estadoInicial,
+}: {
+  proximo: string;
+  estadoInicial: EstadoEntrar;
+}) {
+  // Um só estado: a tela mostra sempre o resultado da última ação (enviar, confirmar,
+  // reenviar ou trocar de e-mail). A etapa inicial vem do cookie lido no servidor.
+  const [estado, agir, ocupado] = useActionState(acaoEntrar, estadoInicial);
+
+  if (estado.etapa === "email") {
     return (
-      <form action={enviar} className="flex flex-col gap-4">
+      <form action={agir} className="flex flex-col gap-4">
+        <input type="hidden" name="intencao" value="enviar" />
         <label htmlFor="email" className="text-sm text-neutral-300">
           Seu e-mail
         </label>
@@ -31,28 +72,29 @@ export function Formulario({ proximo }: { proximo: string }) {
           type="email"
           inputMode="email"
           autoComplete="email"
-          defaultValue={estadoEnvio.email}
+          defaultValue={estado.email}
           required
           className={campo}
         />
-        {estadoEnvio.erro && <p role="alert" className="text-sm text-red-400">{estadoEnvio.erro}</p>}
-        <button type="submit" disabled={enviando} className={botao}>
-          {enviando ? "Enviando..." : "Enviar código"}
-        </button>
+        <Mensagens estado={estado} />
+        <BotaoEnviar
+          rotulo="Enviar código"
+          rotuloEnviando="Enviando..."
+          ocupado={ocupado}
+          className={botao}
+        />
       </form>
     );
   }
 
-  const erro = estadoConfirma.erro ?? estadoReenvio.erro;
-  const aviso = estadoReenvio.aviso;
-
   return (
     <div className="flex flex-col gap-4">
       <p className="text-neutral-300">
-        Enviamos um código para seu e-mail <strong className="text-neutral-100">{email}</strong>.
+        Enviamos um código para seu e-mail{" "}
+        <strong className="text-neutral-100">{estado.email}</strong>.
       </p>
-      <form action={confirmar} className="flex flex-col gap-4">
-        <input type="hidden" name="email" value={email} />
+      <form action={agir} className="flex flex-col gap-4">
+        <input type="hidden" name="intencao" value="confirmar" />
         <input type="hidden" name="proximo" value={proximo} />
         <label htmlFor="codigo" className="text-sm text-neutral-300">
           Código
@@ -69,22 +111,31 @@ export function Formulario({ proximo }: { proximo: string }) {
           autoFocus
           className={`${campo} tracking-widest`}
         />
-        {erro && <p role="alert" className="text-sm text-red-400">{erro}</p>}
-        {aviso && !erro && <p className="text-sm text-green-400">{aviso}</p>}
-        <button type="submit" disabled={confirmando} className={botao}>
-          {confirmando ? "Entrando..." : "Entrar"}
-        </button>
+        <Mensagens estado={estado} />
+        <BotaoEnviar
+          rotulo="Entrar"
+          rotuloEnviando="Entrando..."
+          ocupado={ocupado}
+          className={botao}
+        />
       </form>
-      <form action={reenviar}>
-        <input type="hidden" name="email" value={email} />
-        <input type="hidden" name="reenvio" value="1" />
-        <button
-          type="submit"
-          disabled={reenviando}
-          className="w-full text-sm text-neutral-400 underline disabled:opacity-50"
-        >
-          {reenviando ? "Reenviando..." : "Reenviar código"}
-        </button>
+      <form action={agir}>
+        <input type="hidden" name="intencao" value="reenviar" />
+        <BotaoEnviar
+          rotulo="Reenviar código"
+          rotuloEnviando="Reenviando..."
+          ocupado={ocupado}
+          className={link}
+        />
+      </form>
+      <form action={agir}>
+        <input type="hidden" name="intencao" value="trocar" />
+        <BotaoEnviar
+          rotulo="Usar outro e-mail"
+          rotuloEnviando="Aguarde..."
+          ocupado={ocupado}
+          className={link}
+        />
       </form>
     </div>
   );
