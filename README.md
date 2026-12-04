@@ -20,6 +20,16 @@ Os e-mails com o código de login não saem de verdade no ambiente local: eles a
 
 Para testar no celular pela rede local, abra `http://<ip-do-computador>:3000` no navegador do celular.
 
+## O que já funciona
+
+- **Fase 1:** login por código no e-mail, perfil com foto, criar grupo e entrar por convite, sair do grupo e remover membro.
+- **Fase 2:**
+  - Rotina de treino: de 2 a 6 dias. Uma mudança vale a partir da próxima segunda; no mesmo dia em que a rotina foi definida, a correção vale na hora.
+  - Check-in diário com foto, modalidade, comentário e "treino mínimo": um por dia.
+  - Feed do grupo com reações (🔥 💪 👏 🥊 ❤️). Ninguém reage ao próprio check-in, e quem saiu do grupo aparece como "Ex-membro".
+
+As guardas de acesso (login, perfil, grupo e rotina) rodam no `src/proxy.ts`, antes da página renderizar.
+
 ## Variáveis de ambiente
 
 Ficam em `.env.local`, que nunca vai para o git. O modelo está em `.env.example`.
