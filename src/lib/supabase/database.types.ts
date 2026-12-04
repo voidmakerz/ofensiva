@@ -125,6 +125,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"pedidos_forca": {
+                  Row: {
+                    "criado_em": string,"expira_em": string,"group_id": string,"id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"expira_em"?: string,"group_id": string,"id"?: string,"user_id": string
+                  }
+                  Update: {
+                    "criado_em"?: string,"expira_em"?: string,"group_id"?: string,"id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pedidos_forca_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "criado_em": string,"foto_path": string | null,"id": string,"modalidade": string,"nome": string
@@ -135,6 +155,20 @@ isOneToOne: false
                   }
                   Update: {
                     "criado_em"?: string,"foto_path"?: string | null,"id"?: string,"modalidade"?: string,"nome"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"push_inscricoes": {
+                  Row: {
+                    "auth": string,"criado_em": string,"endpoint": string,"id": string,"p256dh": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"criado_em"?: string,"endpoint": string,"id"?: string,"p256dh": string,"user_id": string
+                  }
+                  Update: {
+                    "auth"?: string,"criado_em"?: string,"endpoint"?: string,"id"?: string,"p256dh"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -172,6 +206,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"respostas_forca": {
+                  Row: {
+                    "criado_em": string,"id": string,"pedido_id": string,"texto": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"id"?: string,"pedido_id": string,"texto": string,"user_id": string
+                  }
+                  Update: {
+                    "criado_em"?: string,"id"?: string,"pedido_id"?: string,"texto"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "respostas_forca_pedido_id_fkey"
+      columns: ["pedido_id"]
+isOneToOne: false
+      referencedRelation: "pedidos_forca"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"rotinas": {
                   Row: {
@@ -255,6 +309,9 @@ isOneToOne: false
 "dias_em_ordem":
 { Args: { "p_dias": (number)[] }; Returns: boolean
                            },
+"endpoint_push_valido":
+{ Args: { "p_endpoint": string }; Returns: boolean
+                           },
 "entrar_no_grupo":
 { Args: { "p_codigo": string }; Returns: {
               "codigo_convite": string,
@@ -319,11 +376,45 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"pedir_forca":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "criado_em": string,
+"expira_em": string,
+"group_id": string,
+"id": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "pedidos_forca"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"remover_inscricao_push":
+{ Args: { "p_endpoint": string }; Returns: undefined
+                           },
 "remover_membro":
 { Args: { "p_user_id": string }; Returns: undefined
                            },
+"responder_forca":
+{ Args: { "p_pedido_id": string,"p_texto": string }; Returns: {
+              "criado_em": string,
+"id": string,
+"pedido_id": string,
+"texto": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "respostas_forca"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "sair_do_grupo":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"salvar_inscricao_push":
+{ Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string }; Returns: undefined
                            },
 "transferir_admin":
 { Args: { "p_user_id": string }; Returns: undefined

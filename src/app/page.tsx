@@ -1,16 +1,19 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { recompensasParaAvisar } from "@/lib/conquistas";
+import { carregarForca } from "@/lib/forca-servidor";
 import { exigirAcesso } from "@/lib/grupo";
 import { carregarPainel } from "@/lib/regras-servidor";
+import { MeuPedidoDeForca, PedidosDosColegas } from "./_inicio/forca";
+import { SairDaConta } from "./_inicio/sair";
 import { Placar } from "./_inicio/placar";
 import { CartaoRecomendacao } from "./_inicio/recomendacao";
 import { MinhaSemana } from "./_inicio/semana";
 
 async function Inicio() {
-  const { meuGrupo: meu } = await exigirAcesso("/");
+  const { meuGrupo: meu, perfil } = await exigirAcesso("/");
   if (!meu) return null; // exigirAcesso já redireciona quando não há grupo
-  const [painel, liberadas] = await Promise.all([carregarPainel(), recompensasParaAvisar()]);
+  const [painel, liberadas, forca] = await Promise.all([carregarPainel(), recompensasParaAvisar(), carregarForca()]);
   // Só acontece numa corrida (ex.: saiu do grupo em outra aba). Sem redirect() aqui: na
   // renderização ele deixaria um redirect velho preso no <Activity> (ver src/proxy.ts).
   if (!painel) return <p className="text-neutral-400">Não foi possível carregar. Recarregue a página.</p>;
@@ -18,6 +21,7 @@ async function Inicio() {
   return (
     <>
       <h1 className="text-2xl font-semibold">{meu.grupo.nome}</h1>
+      <PedidosDosColegas forca={forca} />
       {liberadas.length > 0 && (
         <Link href="/recompensas" className="comemorar rounded-lg border border-neutral-600 px-4 py-3">
           <span aria-hidden="true">🎁 </span>
@@ -39,6 +43,7 @@ async function Inicio() {
           Fazer check-in
         </Link>
       )}
+      <MeuPedidoDeForca forca={forca} modalidade={perfil.modalidade} />
       <Placar painel={painel} />
       <CartaoRecomendacao recomendacao={painel.recomendacao} />
       <nav className="flex flex-wrap gap-4 text-sm text-neutral-300 underline">
@@ -48,11 +53,7 @@ async function Inicio() {
         <Link href="/rotina">Minha rotina</Link>
         <Link href="/perfil">Perfil e grupo</Link>
       </nav>
-      <form action="/sair" method="POST">
-        <button type="submit" className="text-sm text-neutral-400 underline">
-          Sair da conta
-        </button>
-      </form>
+      <SairDaConta />
     </>
   );
 }

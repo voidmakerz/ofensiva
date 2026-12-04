@@ -33,6 +33,13 @@ const MENSAGENS: Record<string, string> = {
   recompensa_nao_liberada: "Essa recompensa ainda não foi liberada.",
   ja_cumprida: "Essa recompensa já foi marcada como cumprida.",
   limite_recompensas: "Você chegou ao limite de 50 recompensas. Apague alguma para cadastrar outra.",
+  ja_pediu_forca: "Seu pedido de força ainda está ativo.",
+  pedido_invalido: "Esse pedido não está mais disponível.",
+  proprio_pedido: "Você não pode responder ao próprio pedido.",
+  pedido_expirado: "Esse pedido de força já expirou.",
+  resposta_invalida: "Escreva uma mensagem de até 140 caracteres.",
+  limite_respostas: "Você já mandou 3 mensagens para esse pedido.",
+  inscricao_invalida: "Este navegador não pode receber notificações do Ofensiva.",
 };
 
 // Códigos do Supabase Auth para limite de envio/requisições (HTTP 429).
