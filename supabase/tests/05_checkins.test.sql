@@ -1,5 +1,5 @@
 begin;
-select plan(31);
+select plan(32);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'a@teste.local'),
@@ -120,6 +120,7 @@ select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-0000000
 select is(public.alternar_reacao(current_setting('t.ck_a')::uuid, '🔥'), true, 'B reage: adiciona');
 select is((select count(*) from public.reacoes), 1::bigint, 'B vê a reação');
 select is(public.alternar_reacao(current_setting('t.ck_a')::uuid, '🔥'), false, 'B reage de novo: remove');
+select is((select count(*) from public.reacoes where checkin_id = current_setting('t.ck_a')::uuid and user_id = 'bbbbbbbb-0000-0000-0000-000000000002'), 0::bigint, 'a reação de B some depois de remover');
 select throws_ok(
   format($$select public.alternar_reacao(%L, '😀')$$, current_setting('t.ck_a')),
   'P0001', 'emoji_invalido', 'emoji fora da lista');
