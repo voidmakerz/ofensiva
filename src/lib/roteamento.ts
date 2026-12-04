@@ -25,12 +25,30 @@ export function destinoObrigatorio(estado: EstadoAcesso, caminho: string): strin
   return null;
 }
 
+// Páginas que chamam exigirAcesso. Só olha o pathname (sem query ou hash).
+const ROTAS_COM_GUARDA = new Set(["/", "/checkin", "/feed", "/grupo", "/perfil", "/rotina"]);
+
+export function rotaComGuarda(caminho: string): boolean {
+  const p = caminho.split(/[?#]/)[0];
+  return ROTAS_COM_GUARDA.has(p) || p.startsWith("/convite/");
+}
+
+// Decisão do proxy: destino do redirect ou null para deixar a requisição seguir.
+// Só GET/HEAD: um POST de server action nunca é redirecionado aqui.
+export function destinoNoProxy(metodo: string, caminho: string, estado: EstadoAcesso): string | null {
+  if (metodo !== "GET" && metodo !== "HEAD") return null;
+  const p = caminho.split(/[?#]/)[0];
+  if (!rotaComGuarda(p)) return null;
+  return destinoObrigatorio(estado, p);
+}
+
 // Para onde uma action deve redirecionar: o próprio caminho ou a etapa que falta.
-// As actions já mandam para o destino final para o cliente nunca navegar até uma rota
-// que redireciona durante a renderização. Com cacheComponents, o Next guarda a rota
-// anterior num <Activity> oculto, junto com o estado do RedirectBoundary. Ao voltar a
-// ela, o redirecionamento antigo é refeito (por exemplo, "/" mandava de novo para
-// /boas-vindas depois de salvar o perfil).
+// A guarda principal agora fica no proxy (destinoNoProxy), que redireciona na requisição.
+// Antes, o redirect() lançado na renderização ficava no RedirectBoundary da rota. Com
+// cacheComponents, o Next guarda a rota anterior num <Activity> oculto junto com esse
+// estado e, ao voltar a ela, refazia o redirecionamento antigo. As páginas continuam
+// chamando exigirAcesso como defesa, e as actions seguem usando destinoAposAcao para
+// redirecionar direto ao destino final.
 export function destinoFinal(estado: EstadoAcesso, caminho: string): string {
   return destinoObrigatorio(estado, caminho) ?? caminho;
 }

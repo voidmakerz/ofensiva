@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { destinoFinal, destinoObrigatorio } from "./roteamento";
+import { destinoFinal, destinoNoProxy, destinoObrigatorio, rotaComGuarda } from "./roteamento";
 
 const tudo = { logado: true, temPerfil: true, temGrupo: true, temRotina: true };
 
@@ -94,5 +94,59 @@ describe("destinoFinal", () => {
       "/boas-vindas?proximo=%2F",
     );
     expect(destinoFinal({ logado: true, temPerfil: true, temGrupo: false, temRotina: true }, "/")).toBe("/grupo");
+  });
+});
+
+describe("rotaComGuarda", () => {
+  it.each(["/", "/checkin", "/feed", "/grupo", "/perfil", "/rotina", "/convite/ABC123", "/rotina?proximo=%2F"])(
+    "%s tem guarda",
+    (caminho) => {
+      expect(rotaComGuarda(caminho)).toBe(true);
+    },
+  );
+
+  it.each(["/entrar", "/boas-vindas", "/sair", "/_next/static/x.js", "/manifest.webmanifest", "/feedx"])(
+    "%s não tem guarda",
+    (caminho) => {
+      expect(rotaComGuarda(caminho)).toBe(false);
+    },
+  );
+});
+
+describe("destinoNoProxy", () => {
+  const semRotina = { logado: true, temPerfil: true, temGrupo: true, temRotina: false };
+  const deslogado = { logado: false, temPerfil: false, temGrupo: false, temRotina: false };
+
+  it("POST nunca redireciona", () => {
+    expect(destinoNoProxy("POST", "/", semRotina)).toBeNull();
+    expect(destinoNoProxy("POST", "/feed", deslogado)).toBeNull();
+  });
+
+  it("GET e HEAD redirecionam", () => {
+    expect(destinoNoProxy("GET", "/", semRotina)).toBe("/rotina?proximo=%2F");
+    expect(destinoNoProxy("HEAD", "/", semRotina)).toBe("/rotina?proximo=%2F");
+  });
+
+  it("rota sem guarda devolve null", () => {
+    expect(destinoNoProxy("GET", "/entrar", deslogado)).toBeNull();
+    expect(destinoNoProxy("GET", "/boas-vindas", { ...semRotina, temPerfil: false })).toBeNull();
+  });
+
+  it("sem login em /feed vai para o login", () => {
+    expect(destinoNoProxy("GET", "/feed", deslogado)).toBe("/entrar?proximo=%2Ffeed");
+  });
+
+  it("sem rotina em /rotina e /perfil devolve null", () => {
+    expect(destinoNoProxy("GET", "/rotina", semRotina)).toBeNull();
+    expect(destinoNoProxy("GET", "/perfil", semRotina)).toBeNull();
+  });
+
+  it("/convite sem grupo devolve null", () => {
+    expect(destinoNoProxy("GET", "/convite/ABC", { ...semRotina, temGrupo: false })).toBeNull();
+  });
+
+  it("usa só o pathname, ignorando a query", () => {
+    expect(destinoNoProxy("GET", "/rotina?proximo=%2F", semRotina)).toBeNull();
+    expect(destinoNoProxy("GET", "/feed?x=1", deslogado)).toBe("/entrar?proximo=%2Ffeed");
   });
 });
