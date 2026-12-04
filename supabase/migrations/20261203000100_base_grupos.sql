@@ -3,7 +3,15 @@
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   nome text not null check (char_length(nome) between 1 and 40),
-  foto_path text,
+  -- Caminho no bucket avatares: {id}/{uuid}.jpg (mesmo formato de fotoPathValido no app).
+  foto_path text check (
+    foto_path is null
+    or (
+      starts_with(foto_path, id::text || '/')
+      and substr(foto_path, char_length(id::text) + 2)
+        ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$'
+    )
+  ),
   modalidade text not null check (modalidade in ('musculacao', 'boxe', 'outra')),
   criado_em timestamptz not null default now()
 );
@@ -39,7 +47,11 @@ revoke all on public.profiles, public.groups, public.group_members from anon;
 revoke all on public.groups, public.group_members from authenticated;
 revoke all on public.profiles from authenticated;
 grant select on public.groups, public.group_members to authenticated;
-grant select, insert, update on public.profiles to authenticated;
+grant select on public.profiles to authenticated;
+-- Grants por coluna: criado_em fica de fora. O update inclui id porque o upsert do PostgREST
+-- faz "set id = excluded.id"; a RLS (using/with check id = auth.uid()) impede trocar o id.
+grant insert (id, nome, modalidade, foto_path) on public.profiles to authenticated;
+grant update (id, nome, modalidade, foto_path) on public.profiles to authenticated;
 
 -- Grupo ativo do usuário logado. Security definer para evitar recursão de RLS.
 create function public.meu_grupo_id()
@@ -249,8 +261,10 @@ declare
   eu public.group_members;
   alvo public.group_members;
 begin
+  -- trava a própria linha (como transferir_admin) para não correr com uma transferência
   select * into eu from public.group_members gm
-  where gm.user_id = uid and gm.saiu_em is null;
+  where gm.user_id = uid and gm.saiu_em is null
+  for update;
   if not found then
     raise exception 'sem_grupo';
   end if;
@@ -313,8 +327,10 @@ declare
   eu public.group_members;
   novo text;
 begin
+  -- trava a própria linha para só gerar código enquanto ainda for admin
   select * into eu from public.group_members gm
-  where gm.user_id = uid and gm.saiu_em is null;
+  where gm.user_id = uid and gm.saiu_em is null
+  for update;
   if not found then
     raise exception 'sem_grupo';
   end if;
