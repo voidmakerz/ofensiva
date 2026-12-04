@@ -1,17 +1,33 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { exigirAcesso } from "@/lib/grupo";
+import { buscarCheckinDeHoje } from "@/lib/checkin-servidor";
 import { urlFoto } from "@/lib/perfil";
 import { formatarCodigoConvite } from "@/lib/validacao";
 
 async function Inicio() {
   const { meuGrupo: meu } = await exigirAcesso("/");
   if (!meu) return null; // exigirAcesso já redireciona quando não há grupo
+  const feito = await buscarCheckinDeHoje();
   const fotos = await Promise.all(meu.membros.map((m) => urlFoto(m.perfil.foto_path)));
 
   return (
     <>
       <h1 className="text-3xl font-semibold">{meu.grupo.nome}</h1>
+      {feito ? (
+        <p className="text-lg font-medium">Check-in de hoje feito ✓</p>
+      ) : (
+        <Link
+          href="/checkin"
+          className="w-full rounded-lg bg-neutral-100 px-4 py-5 text-center text-xl font-semibold text-neutral-950"
+        >
+          Fazer check-in
+        </Link>
+      )}
+      <div className="flex gap-4 text-sm text-neutral-300 underline">
+        <Link href="/feed">Feed do grupo</Link>
+        <Link href="/rotina">Minha rotina</Link>
+      </div>
       <p className="text-neutral-400">
         Código do convite:{" "}
         <strong className="tracking-widest text-neutral-100">
