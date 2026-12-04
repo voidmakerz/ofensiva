@@ -1,9 +1,10 @@
+import { cache } from "react";
 import { criarClienteServidor, usuarioAtual } from "@/lib/supabase/servidor";
 import type { Tables } from "@/lib/supabase/database.types";
 
 export type Profile = Tables<"profiles">;
 
-export async function buscarMeuPerfil(): Promise<Profile | null> {
+export const buscarMeuPerfil = cache(async (): Promise<Profile | null> => {
   const usuario = await usuarioAtual();
   if (!usuario) return null;
   const supabase = await criarClienteServidor();
@@ -15,7 +16,7 @@ export async function buscarMeuPerfil(): Promise<Profile | null> {
   // Erro do banco não é "sem perfil": mandar para /boas-vindas esconderia a falha.
   if (error) throw new Error(`Falha ao buscar o perfil: ${error.message}`);
   return data;
-}
+});
 
 export async function urlFoto(path: string | null): Promise<string | null> {
   if (!path) return null;

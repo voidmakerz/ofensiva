@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { exigirAcesso } from "@/lib/grupo";
-import { formatarDia } from "@/lib/datas";
+import { dataLocalSP, formatarDia } from "@/lib/datas";
 import { descreverDias } from "@/lib/rotina";
 import { buscarMinhaRotina } from "@/lib/rotina-servidor";
 import { caminhoSeguro } from "@/lib/validacao";
@@ -22,7 +22,11 @@ async function Conteudo({
       {vigente && (
         <div className="flex flex-col gap-1">
           <p>Sua rotina: {descreverDias(vigente.dias)}</p>
-          <p className="text-sm text-neutral-400">Mudanças valem a partir da próxima segunda</p>
+          <p className="text-sm text-neutral-400">
+            {vigente.vale_a_partir_de === dataLocalSP(new Date())
+              ? "Correções feitas hoje valem na hora"
+              : "Mudanças valem a partir da próxima segunda"}
+          </p>
         </div>
       )}
       {pendente && (

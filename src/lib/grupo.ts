@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { criarClienteServidor, usuarioAtual } from "@/lib/supabase/servidor";
 import type { Tables } from "@/lib/supabase/database.types";
@@ -20,7 +21,7 @@ function falhou(error: { message: string } | null, oque: string) {
 }
 
 // Só considera membros ativos (saiu_em nulo). Retorna null se a pessoa não está em um grupo.
-export async function buscarMeuGrupo(): Promise<MeuGrupo | null> {
+export const buscarMeuGrupo = cache(async (): Promise<MeuGrupo | null> => {
   const usuario = await usuarioAtual();
   if (!usuario) return null;
   const supabase = await criarClienteServidor();
@@ -71,7 +72,7 @@ export async function buscarMeuGrupo(): Promise<MeuGrupo | null> {
     membros: comPerfil,
     souAdmin: ativos.some((m) => m.user_id === usuario.id && m.papel === "admin"),
   };
-}
+});
 
 async function carregarAcesso() {
   const usuario = await usuarioAtual();

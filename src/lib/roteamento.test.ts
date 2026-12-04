@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { destinoFinal, destinoNoProxy, destinoObrigatorio, rotaComGuarda } from "./roteamento";
 
@@ -148,5 +150,40 @@ describe("destinoNoProxy", () => {
   it("usa só o pathname, ignorando a query", () => {
     expect(destinoNoProxy("GET", "/rotina?proximo=%2F", semRotina)).toBeNull();
     expect(destinoNoProxy("GET", "/feed?x=1", deslogado)).toBe("/entrar?proximo=%2Ffeed");
+  });
+});
+
+describe("cobertura das guardas de rota", () => {
+  // Cada page.tsx que chama exigirAcesso( precisa estar em ROTAS_COM_GUARDA (ou ser /convite/...),
+  // senão o proxy não aplica a guarda e uma página nova ficaria de fora.
+  function paginas(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const caminho = join(dir, e.name);
+      if (e.isDirectory()) return paginas(caminho);
+      return e.name === "page.tsx" ? [caminho] : [];
+    });
+  }
+
+  function rotaDe(arquivo: string): string {
+    const relativo = relative(join(process.cwd(), "src", "app"), arquivo).split(sep);
+    relativo.pop(); // page.tsx
+    const partes = relativo.map((p) => (/^\[.+\]$/.test(p) ? "x" : p));
+    return "/" + partes.join("/");
+  }
+
+  it("mapeia arquivo para rota", () => {
+    expect(rotaDe(join(process.cwd(), "src", "app", "page.tsx"))).toBe("/");
+    expect(rotaDe(join(process.cwd(), "src", "app", "feed", "page.tsx"))).toBe("/feed");
+    expect(rotaDe(join(process.cwd(), "src", "app", "convite", "[codigo]", "page.tsx"))).toBe("/convite/x");
+  });
+
+  it("toda página com exigirAcesso está coberta por rotaComGuarda", () => {
+    const comGuarda = paginas(join(process.cwd(), "src", "app")).filter((a) =>
+      readFileSync(a, "utf-8").includes("exigirAcesso("),
+    );
+    expect(comGuarda.length).toBeGreaterThan(0);
+    for (const arquivo of comGuarda) {
+      expect(rotaComGuarda(rotaDe(arquivo)), `${rotaDe(arquivo)} sem guarda no proxy`).toBe(true);
+    }
   });
 });
