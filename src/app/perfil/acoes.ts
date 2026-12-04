@@ -52,3 +52,25 @@ export async function gerarNovoCodigo(): Promise<EstadoAcao> {
   revalidatePath("/perfil");
   return { erro: null };
 }
+
+const DATA = /^\d{4}-\d{2}-\d{2}$/;
+
+async function acaoSobrePausa(rpc: "pausar" | "cancelar_pausa", formData: FormData): Promise<EstadoAcao> {
+  const semana = String(formData.get("semana") ?? "");
+  if (!DATA.test(semana)) return { erro: mensagemDeErro({ message: "semana_invalida" }) };
+
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc(rpc, { p_semana: semana });
+  if (error) return { erro: mensagemDeErro(error) };
+  revalidatePath("/perfil");
+  revalidatePath("/");
+  return { erro: null };
+}
+
+export async function pausarSemana(_anterior: EstadoAcao, formData: FormData): Promise<EstadoAcao> {
+  return acaoSobrePausa("pausar", formData);
+}
+
+export async function cancelarPausa(_anterior: EstadoAcao, formData: FormData): Promise<EstadoAcao> {
+  return acaoSobrePausa("cancelar_pausa", formData);
+}

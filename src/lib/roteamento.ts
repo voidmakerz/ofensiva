@@ -26,7 +26,7 @@ export function destinoObrigatorio(estado: EstadoAcesso, caminho: string): strin
 }
 
 // Páginas que chamam exigirAcesso. Só olha o pathname (sem query ou hash).
-const ROTAS_COM_GUARDA = new Set(["/", "/checkin", "/feed", "/grupo", "/perfil", "/rotina"]);
+const ROTAS_COM_GUARDA = new Set(["/", "/checkin", "/feed", "/grupo", "/perfil", "/ranking", "/recompensas", "/rotina"]);
 
 export function rotaComGuarda(caminho: string): boolean {
   const p = caminho.split(/[?#]/)[0];

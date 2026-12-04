@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "checkins": {
                   Row: {
-                    "comentario": string | null,"criado_em": string,"data_local": string,"foto_path": string,"group_id": string,"id": string,"minimo": boolean,"modalidade": string,"user_id": string
+                    "anulado": boolean,"base_contestacao": number,"comentario": string | null,"contestacoes": number,"criado_em": string,"data_local": string,"foto_path": string,"group_id": string,"id": string,"minimo": boolean,"modalidade": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "comentario"?: string | null,"criado_em"?: string,"data_local": string,"foto_path": string,"group_id": string,"id"?: string,"minimo"?: boolean,"modalidade": string,"user_id": string
+                    "anulado"?: boolean,"base_contestacao"?: number,"comentario"?: string | null,"contestacoes"?: number,"criado_em"?: string,"data_local": string,"foto_path": string,"group_id": string,"id"?: string,"minimo"?: boolean,"modalidade": string,"user_id": string
                   }
                   Update: {
-                    "comentario"?: string | null,"criado_em"?: string,"data_local"?: string,"foto_path"?: string,"group_id"?: string,"id"?: string,"minimo"?: boolean,"modalidade"?: string,"user_id"?: string
+                    "anulado"?: boolean,"base_contestacao"?: number,"comentario"?: string | null,"contestacoes"?: number,"criado_em"?: string,"data_local"?: string,"foto_path"?: string,"group_id"?: string,"id"?: string,"minimo"?: boolean,"modalidade"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -40,6 +40,26 @@ export type Database = {
       columns: ["group_id"]
 isOneToOne: false
       referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"contestacoes": {
+                  Row: {
+                    "checkin_id": string,"criado_em": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checkin_id": string,"criado_em"?: string,"user_id": string
+                  }
+                  Update: {
+                    "checkin_id"?: string,"criado_em"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contestacoes_checkin_id_fkey"
+      columns: ["checkin_id"]
+isOneToOne: false
+      referencedRelation: "checkins"
       referencedColumns: ["id"]
     }
                   ]
@@ -73,6 +93,34 @@ isOneToOne: false
                   }
                   Update: {
                     "codigo_convite"?: string,"criado_em"?: string,"criado_por"?: string,"id"?: string,"nome"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"medalhas": {
+                  Row: {
+                    "codigo": string,"liberada_em": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "codigo": string,"liberada_em"?: string,"user_id": string
+                  }
+                  Update: {
+                    "codigo"?: string,"liberada_em"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"pausas": {
+                  Row: {
+                    "cancelada_em": string | null,"criado_em": string,"id": string,"semana": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelada_em"?: string | null,"criado_em"?: string,"id"?: string,"semana": string,"user_id": string
+                  }
+                  Update: {
+                    "cancelada_em"?: string | null,"criado_em"?: string,"id"?: string,"semana"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -111,6 +159,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"recompensas": {
+                  Row: {
+                    "criado_em": string,"cumprida_em": string | null,"descricao": string,"id": string,"liberada_em": string | null,"semanas": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"cumprida_em"?: string | null,"descricao": string,"id"?: string,"liberada_em"?: string | null,"semanas": number,"user_id": string
+                  }
+                  Update: {
+                    "criado_em"?: string,"cumprida_em"?: string | null,"descricao"?: string,"id"?: string,"liberada_em"?: string | null,"semanas"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"rotinas": {
                   Row: {
                     "criado_em": string,"dias": (number)[],"id": string,"user_id": string,"vale_a_partir_de": string
@@ -134,6 +196,15 @@ isOneToOne: false
             "alternar_reacao":
 { Args: { "p_checkin_id": string,"p_emoji": string }; Returns: boolean
                            },
+"apagar_recompensa":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"cancelar_pausa":
+{ Args: { "p_semana": string }; Returns: undefined
+                           },
+"contestar":
+{ Args: { "p_checkin_id": string }; Returns: undefined
+                           },
 "criar_grupo":
 { Args: { "p_nome": string }; Returns: {
               "codigo_convite": string,
@@ -148,6 +219,25 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"criar_recompensa":
+{ Args: { "p_descricao": string,"p_semanas": number }; Returns: {
+              "criado_em": string,
+"cumprida_em": string | null,
+"descricao": string,
+"id": string,
+"liberada_em": string | null,
+"semanas": number,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "recompensas"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"cumprir_recompensa":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "definir_rotina":
 { Args: { "p_dias": (number)[] }; Returns: {
               "criado_em": string,
@@ -184,7 +274,10 @@ isOneToOne: false
                            },
 "fazer_checkin":
 { Args: { "p_comentario": string,"p_foto_path": string,"p_minimo": boolean,"p_modalidade": string }; Returns: {
-              "comentario": string | null,
+              "anulado": boolean,
+"base_contestacao": number,
+"comentario": string | null,
+"contestacoes": number,
 "criado_em": string,
 "data_local": string,
 "foto_path": string,
@@ -212,6 +305,20 @@ isOneToOne: false
 "meu_grupo_id":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"pausar":
+{ Args: { "p_semana": string }; Returns: {
+              "cancelada_em": string | null,
+"criado_em": string,
+"id": string,
+"semana": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "pausas"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "remover_membro":
 { Args: { "p_user_id": string }; Returns: undefined
                            },

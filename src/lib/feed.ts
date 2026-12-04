@@ -2,7 +2,8 @@ import { criarClienteServidor, usuarioAtual } from "@/lib/supabase/servidor";
 import { buscarMeuGrupo } from "@/lib/grupo";
 import { urlFoto } from "@/lib/perfil";
 import { resumirReacoes, type ResumoReacao } from "@/lib/reacoes";
-import type { Checkin } from "@/lib/checkin-servidor";
+import { podeContestar } from "@/lib/regras/contestacao";
+import { COLUNAS_CHECKIN, type Checkin } from "@/lib/checkin-servidor";
 
 export const TAMANHO_PAGINA = 20;
 
@@ -12,6 +13,9 @@ export type ItemFeed = Checkin & {
   fotoUrl: string | null;
   reacoes: ResumoReacao[];
   meu: boolean;
+  vale: boolean; // false = anulado por contestação ("Não vale")
+  contestei: boolean;
+  podeContestar: boolean;
 };
 
 // Só aceita `antes` se for uma data parseável. Devolve o texto original (não reserializa)
@@ -30,7 +34,7 @@ export async function buscarFeed(antes?: string): Promise<ItemFeed[]> {
 
   let consulta = supabase
     .from("checkins")
-    .select("*")
+    .select(COLUNAS_CHECKIN)
     .eq("group_id", meu.grupo.id)
     .order("criado_em", { ascending: false })
     .limit(TAMANHO_PAGINA);
@@ -41,14 +45,17 @@ export async function buscarFeed(antes?: string): Promise<ItemFeed[]> {
   const lista = checkins ?? [];
   if (lista.length === 0) return [];
 
-  const { data: reacoes, error: erroReacoes } = await supabase
-    .from("reacoes")
-    .select("checkin_id, emoji, user_id")
-    .in(
-      "checkin_id",
-      lista.map((c) => c.id),
-    );
+  const ids = lista.map((c) => c.id);
+  // A RLS de contestacoes só devolve as minhas: ninguém vê quem contestou.
+  const [{ data: reacoes, error: erroReacoes }, { data: minhas, error: erroMinhas }] = await Promise.all([
+    supabase.from("reacoes").select("checkin_id, emoji, user_id").in("checkin_id", ids),
+    supabase.from("contestacoes").select("checkin_id").eq("user_id", usuario.id).in("checkin_id", ids),
+  ]);
   if (erroReacoes) throw new Error(`Falha ao buscar reações: ${erroReacoes.message}`);
+  if (erroMinhas) throw new Error(`Falha ao buscar contestações: ${erroMinhas.message}`);
+  const contestei = new Set((minhas ?? []).map((m) => m.checkin_id));
+  const minhaEntrada = meu.membros.find((m) => m.user_id === usuario.id)?.entrou_em ?? null;
+  const agora = new Date();
   const reacoesPorCheckin = new Map<string, { emoji: string; user_id: string }[]>();
   for (const r of reacoes ?? []) {
     const atuais = reacoesPorCheckin.get(r.checkin_id) ?? [];
@@ -83,5 +90,14 @@ export async function buscarFeed(antes?: string): Promise<ItemFeed[]> {
     fotoUrl: urls.get(c.foto_path) ?? null,
     reacoes: resumirReacoes(reacoesPorCheckin.get(c.id) ?? [], usuario.id),
     meu: c.user_id === usuario.id,
+    vale: !c.anulado,
+    contestei: contestei.has(c.id),
+    podeContestar: !c.anulado && podeContestar({
+      meu: c.user_id === usuario.id,
+      criadoEm: c.criado_em,
+      minhaEntrada,
+      jaContestei: contestei.has(c.id),
+      agora,
+    }),
   }));
 }

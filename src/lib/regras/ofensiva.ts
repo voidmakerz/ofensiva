@@ -1,10 +1,22 @@
 import { metaDaSemana, primeiraSegunda, type RotinaHist } from "./meta";
 import { domingoDa, segundaDa, semanaProvisoria, semanasEntre, somarDias, type DataISO } from "./semana";
 
+// Período num grupo, em data local. saiuEm null = ainda está no grupo.
+export type Periodo = { entrouEm: DataISO; saiuEm: DataISO | null };
+
+// Esteve em grupo em algum dia da semana que começa nesta segunda.
+export function esteveEmGrupo(periodos: Periodo[], segunda: DataISO): boolean {
+  const domingo = domingoDa(segunda);
+  return periodos.some((p) => p.entrouEm <= domingo && (p.saiuEm === null || p.saiuEm >= segunda));
+}
+
 export type EntradaOfensiva = {
   rotinas: RotinaHist[];
   checkinsValidos: DataISO[]; // datas locais dos check-ins que valem (contestações já aplicadas)
   pausas: DataISO[]; // segundas das semanas pausadas (não canceladas)
+  // Participações em qualquer grupo. Semana sem grupo nenhum conta como pausada (D1).
+  // Sem a lista, toda semana conta.
+  periodos?: Periodo[];
   hoje: DataISO;
 };
 
@@ -35,7 +47,7 @@ export type EstadoOfensiva = {
 export const MAX_ESCUDOS = 2;
 export const SEMANAS_POR_ESCUDO = 4;
 const JANELA_RETORNO = 12;
-const PAUSAS_POR_ANO = 4;
+export const PAUSAS_POR_ANO = 4;
 
 export function contarPorSemana(datas: DataISO[]): Map<DataISO, number> {
   const porSemana = new Map<DataISO, number>();
@@ -60,7 +72,7 @@ export function situacaoDaSemana(
 }
 
 // Regras da seção 4.4, semana a semana, até a semana anterior à de hoje.
-export function calcularOfensiva({ rotinas, checkinsValidos, pausas, hoje }: EntradaOfensiva): EstadoOfensiva {
+export function calcularOfensiva({ rotinas, checkinsValidos, pausas, periodos, hoje }: EntradaOfensiva): EstadoOfensiva {
   const estado: EstadoOfensiva = {
     ofensiva: 0,
     escudos: 0,
@@ -75,11 +87,16 @@ export function calcularOfensiva({ rotinas, checkinsValidos, pausas, hoje }: Ent
   const porSemana = contarPorSemana(checkinsValidos);
   const pausadas = new Set(pausas.map(segundaDa));
   const semanaDeHoje = segundaDa(hoje);
+  const situacao = (s: DataISO): SemanaAtual | null => {
+    const sit = situacaoDaSemana(rotinas, porSemana, pausadas, s);
+    if (sit && periodos && !esteveEmGrupo(periodos, s)) sit.pausada = true;
+    return sit;
+  };
   let perdaAnterior = 0; // N da ofensiva zerada na última semana não pausada (0 se não houve)
   let ultimoRetorno: DataISO | null = null;
 
   for (let s = inicio; s < semanaDeHoje; s = somarDias(s, 7)) {
-    const sit = situacaoDaSemana(rotinas, porSemana, pausadas, s);
+    const sit = situacao(s);
     if (!sit) continue;
     let usouEscudo = false;
     let retorno = false;
@@ -115,7 +132,7 @@ export function calcularOfensiva({ rotinas, checkinsValidos, pausas, hoje }: Ent
     estado.semanas.push({ ...sit, ofensiva: estado.ofensiva, escudos: estado.escudos, usouEscudo, retorno });
   }
 
-  estado.atual = situacaoDaSemana(rotinas, porSemana, pausadas, semanaDeHoje);
+  estado.atual = situacao(semanaDeHoje);
   const ultima = estado.semanas.at(-1);
   if (ultima && ultima.segunda === somarDias(semanaDeHoje, -7)) {
     estado.ultimaFechada = { ...ultima, provisoria: semanaProvisoria(ultima.segunda, hoje) };

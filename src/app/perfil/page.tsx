@@ -13,6 +13,7 @@ import {
   transferirAdmin,
 } from "./acoes";
 import { CompartilharConvite } from "./convite";
+import { SecaoPausa } from "./pausa";
 
 const secao = "flex flex-col gap-4 rounded-xl border border-neutral-800 p-5";
 
@@ -42,6 +43,8 @@ async function Conteudo() {
           Minha rotina
         </Link>
       </section>
+
+      <SecaoPausa userId={usuario.id} className={secao} />
 
       <section className={secao}>
         <h2 className="text-xl font-semibold">

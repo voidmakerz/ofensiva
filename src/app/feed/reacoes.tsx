@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useOptimistic, useState } from "react";
-import type { ResumoReacao } from "@/lib/reacoes";
+import { rotuloReacao, type ResumoReacao } from "@/lib/reacoes";
 import { alternarReacao } from "./acoes";
 
 export function Reacoes({
@@ -38,7 +38,10 @@ export function Reacoes({
           .filter((r) => r.total > 0)
           .map((r) => (
             <li key={r.emoji}>
-              {r.emoji} {r.total}
+              <span aria-hidden="true">
+                {r.emoji} {r.total}
+              </span>
+              <span className="sr-only">{rotuloReacao(r.emoji, r.total)}</span>
             </li>
           ))}
       </ul>
@@ -77,6 +80,7 @@ export function Reacoes({
             key={r.emoji}
             type="button"
             aria-pressed={r.minha}
+            aria-label={rotuloReacao(r.emoji, r.total)}
             onClick={() => reagir(r.emoji)}
             className={`rounded-full border px-3 py-1 text-sm ${
               r.minha

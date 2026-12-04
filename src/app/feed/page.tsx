@@ -4,6 +4,7 @@ import { exigirAcesso } from "@/lib/grupo";
 import { buscarFeed, TAMANHO_PAGINA } from "@/lib/feed";
 import { formatarMomento } from "@/lib/datas";
 import { MODALIDADES } from "@/lib/modalidades";
+import { Contestar } from "./contestar";
 import { Reacoes } from "./reacoes";
 
 async function Conteudo({
@@ -57,6 +58,9 @@ async function Conteudo({
                   Treino mínimo
                 </span>
               )}
+              {!c.vale && (
+                <span className="rounded-full bg-red-950 px-2 py-0.5 text-xs text-red-200">Não vale</span>
+              )}
             </p>
             {c.fotoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -73,6 +77,7 @@ async function Conteudo({
             )}
             {c.comentario && <p>{c.comentario}</p>}
             <Reacoes checkinId={c.id} reacoes={c.reacoes} meu={c.meu} />
+            <Contestar checkinId={c.id} contestei={c.contestei} pode={c.podeContestar} />
           </li>
         ))}
       </ul>

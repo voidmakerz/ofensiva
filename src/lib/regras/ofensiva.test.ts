@@ -148,6 +148,39 @@ describe("calcularOfensiva: pausa", () => {
   });
 });
 
+describe("calcularOfensiva: semanas sem grupo (D1)", () => {
+  // Grupo 1 até a quarta da semana 1; grupo 2 a partir da terça da semana 3. Semana 2 sem grupo.
+  const periodos = [
+    { entrouEm: S0, saiuEm: somarDias(sem(1), 2) },
+    { entrouEm: somarDias(sem(3), 1), saiuEm: null },
+  ];
+
+  it("semana sem grupo nenhum conta como pausada: não soma, não zera e não gasta escudo", () => {
+    const h = historico("ccfc");
+    expect(calcularOfensiva(h).ofensiva).toBe(2); // zera e volta pelo retorno
+    const r = calcularOfensiva({ ...h, periodos });
+    expect(r).toMatchObject({ ofensiva: 3, contadorEscudo: 3 });
+    expect(r.semanas[2]).toMatchObject({ segunda: sem(2), pausada: true });
+  });
+
+  it("semana com um dia em grupo conta normalmente", () => {
+    const h = historico("cfff");
+    const r = calcularOfensiva({ ...h, periodos });
+    expect(r.semanas[1]).toMatchObject({ pausada: false, cumprida: false });
+    expect(r.semanas[3]).toMatchObject({ pausada: false, cumprida: false });
+  });
+
+  it("a semana atual sem grupo aparece como pausada", () => {
+    const h = historico("cc");
+    const r = calcularOfensiva({ ...h, periodos: [{ entrouEm: S0, saiuEm: somarDias(sem(1), 6) }] });
+    expect(r.atual).toMatchObject({ segunda: sem(2), pausada: true });
+  });
+
+  it("sem períodos informados, toda semana conta", () => {
+    expect(calcularOfensiva({ ...historico("ccfc"), periodos: undefined }).ofensiva).toBe(2);
+  });
+});
+
 describe("calcularOfensiva: contestação e semana provisória", () => {
   it("um check-in anulado muda o passado", () => {
     const h = historico("cc");

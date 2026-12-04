@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { AuthApiError } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import { mensagemDeErro } from "./erros";
@@ -17,6 +19,18 @@ describe("mensagemDeErro", () => {
   it("traduz os códigos de check-in e reação", () => {
     expect(mensagemDeErro({ message: "ja_fez_checkin" })).toBe("Você já fez check-in hoje.");
     expect(mensagemDeErro({ message: "checkin_proprio" })).toBe("Você não pode reagir ao próprio check-in.");
+  });
+  it("todo código que o banco levanta tem mensagem", () => {
+    const pasta = join(process.cwd(), "supabase", "migrations");
+    const codigos = new Set<string>();
+    for (const arquivo of readdirSync(pasta)) {
+      for (const m of readFileSync(join(pasta, arquivo), "utf8").matchAll(/raise exception '([a-z_]+)'/g)) {
+        codigos.add(m[1]);
+      }
+    }
+    expect(codigos.size).toBeGreaterThan(20);
+    const semMensagem = [...codigos].filter((c) => mensagemDeErro({ message: c }) === "Algo deu errado. Tente de novo.");
+    expect(semMensagem).toEqual([]);
   });
   it("usa a mensagem padrão para erros desconhecidos", () => {
     expect(mensagemDeErro(new Error("qualquer"))).toBe("Algo deu errado. Tente de novo.");

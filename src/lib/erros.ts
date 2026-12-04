@@ -20,6 +20,19 @@ const MENSAGENS: Record<string, string> = {
   checkin_invalido: "Esse check-in não está mais disponível.",
   checkin_proprio: "Você não pode reagir ao próprio check-in.",
   emoji_invalido: "Reação inválida.",
+  proprio_checkin: "Você não pode contestar o próprio check-in.",
+  nao_pode_contestar: "Só quem já era do grupo na hora do check-in pode contestar.",
+  prazo_encerrado: "O prazo de 48 horas para contestar acabou.",
+  ja_contestou: "Você já contestou esse check-in.",
+  semana_invalida: "Semana inválida.",
+  semana_passada: "Não dá para pausar uma semana que já passou.",
+  ja_pausada: "Essa semana já está pausada.",
+  limite_pausas: "Você já usou as 4 pausas deste ano.",
+  nao_pode_cancelar: "Essa pausa não pode mais ser cancelada.",
+  recompensa_invalida: "Descreva a recompensa (até 80 caracteres) e escolha de 1 a 520 semanas.",
+  recompensa_nao_liberada: "Essa recompensa ainda não foi liberada.",
+  ja_cumprida: "Essa recompensa já foi marcada como cumprida.",
+  limite_recompensas: "Você chegou ao limite de 50 recompensas. Apague alguma para cadastrar outra.",
 };
 
 // Códigos do Supabase Auth para limite de envio/requisições (HTTP 429).

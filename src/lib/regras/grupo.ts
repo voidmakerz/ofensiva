@@ -1,9 +1,8 @@
 import { primeiraSegunda, type RotinaHist } from "./meta";
-import { contarPorSemana, situacaoDaSemana } from "./ofensiva";
-import { domingoDa, segundaDa, somarDias, type DataISO } from "./semana";
+import { contarPorSemana, esteveEmGrupo, situacaoDaSemana, type Periodo } from "./ofensiva";
+import { segundaDa, somarDias, type DataISO } from "./semana";
 
-// Período no grupo, em data local. saiuEm null = ainda está no grupo.
-export type Periodo = { entrouEm: DataISO; saiuEm: DataISO | null };
+export type { Periodo };
 
 // Histórico de uma pessoa no grupo, inclusive de quem já saiu (ou saiu e voltou).
 export type MembroHist = {
@@ -26,12 +25,10 @@ type Preparado = MembroHist & { porSemana: Map<DataISO, number>; pausadas: Set<D
 
 // Participa quem esteve no grupo em algum dia da semana, tem meta > 0 e não pausou.
 function progresso(membros: Preparado[], segunda: DataISO): ProgressoGrupo | null {
-  const domingo = domingoDa(segunda);
   let participantes = 0;
   let cumpriram = 0;
   for (const m of membros) {
-    const esteve = m.periodos.some((p) => p.entrouEm <= domingo && (p.saiuEm === null || p.saiuEm >= segunda));
-    if (!esteve) continue;
+    if (!esteveEmGrupo(m.periodos, segunda)) continue;
     const sit = situacaoDaSemana(m.rotinas, m.porSemana, m.pausadas, segunda);
     if (!sit || sit.pausada) continue;
     participantes += 1;

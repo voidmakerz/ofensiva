@@ -77,7 +77,11 @@ select lives_ok($$select public.remover_membro('bbbbbbbb-0000-0000-0000-00000000
 select isnt((select saiu_em from public.group_members where user_id = 'bbbbbbbb-0000-0000-0000-000000000002'), null, 'saiu_em preenchido');
 
 select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000002","role":"authenticated"}', true);
-select is((select count(*) from public.groups) + (select count(*) from public.group_members), 0::bigint, 'B removido não vê grupo nem membros');
+-- Desde a Fase 4, cada pessoa vê as próprias participações (semanas sem grupo contam como pausadas).
+select is(
+  (select count(*) from public.groups)
+    + (select count(*) from public.group_members where user_id <> 'bbbbbbbb-0000-0000-0000-000000000002'),
+  0::bigint, 'B removido não vê o grupo nem os outros membros');
 
 -- B volta
 select lives_ok($$select public.entrar_no_grupo(current_setting('t.codigo'))$$, 'B entra de novo');

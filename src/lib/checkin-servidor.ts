@@ -2,7 +2,12 @@ import { criarClienteServidor, usuarioAtual } from "@/lib/supabase/servidor";
 import type { Tables } from "@/lib/supabase/database.types";
 import { dataLocalSP } from "@/lib/datas";
 
-export type Checkin = Tables<"checkins">;
+// O grupo não lê a coluna contestacoes (grant por coluna): saber quando o número sobe ajudaria
+// a descobrir quem contestou. Toda leitura de checkins usa esta lista em vez de "*".
+export const COLUNAS_CHECKIN =
+  "id, user_id, group_id, criado_em, data_local, modalidade, comentario, foto_path, minimo, base_contestacao, anulado";
+
+export type Checkin = Omit<Tables<"checkins">, "contestacoes">;
 
 // Check-in da pessoa no dia de hoje (São Paulo), ou null. Erro do banco lança.
 export async function buscarCheckinDeHoje(): Promise<Checkin | null> {
@@ -11,7 +16,7 @@ export async function buscarCheckinDeHoje(): Promise<Checkin | null> {
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase
     .from("checkins")
-    .select("*")
+    .select(COLUNAS_CHECKIN)
     .eq("user_id", usuario.id)
     .eq("data_local", dataLocalSP(new Date()))
     .maybeSingle();

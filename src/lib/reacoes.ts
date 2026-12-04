@@ -23,3 +23,17 @@ export function resumirReacoes(
     };
   });
 }
+
+const NOMES: Record<Emoji, string> = {
+  "🔥": "Fogo",
+  "💪": "Força",
+  "👏": "Aplausos",
+  "🥊": "Luva de boxe",
+  "❤️": "Coração",
+};
+
+// Texto do aria-label: o leitor de tela não lê bem o emoji sozinho.
+export function rotuloReacao(emoji: Emoji, total: number): string {
+  const qtd = total === 0 ? "nenhuma reação" : `${total} ${total === 1 ? "reação" : "reações"}`;
+  return `${NOMES[emoji]}: ${qtd}`;
+}
