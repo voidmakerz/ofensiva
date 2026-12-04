@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   caminhoSeguro,
+  ehUuid,
   formatarCodigoConvite,
   normalizarCodigoConvite,
   normalizarCodigoLogin,
@@ -67,10 +68,29 @@ describe("caminhoSeguro", () => {
   it("mantém caminho interno", () => {
     expect(caminhoSeguro("/convite/K7PQ2M")).toBe("/convite/K7PQ2M");
   });
-  it.each(["//mal.com", "https://mal.com", "/\\mal.com", null, undefined, "convite", ""])(
-    "troca %j por /",
-    (entrada) => {
-      expect(caminhoSeguro(entrada)).toBe("/");
-    },
-  );
+  it.each([
+    "//mal.com",
+    "https://mal.com",
+    "/\\mal.com",
+    null,
+    undefined,
+    "convite",
+    "",
+  ])("troca %j por /", (entrada) => {
+    expect(caminhoSeguro(entrada)).toBe("/");
+  });
+});
+
+describe("ehUuid", () => {
+  it("aceita UUID", () => {
+    expect(ehUuid("123e4567-e89b-12d3-a456-426614174000")).toBe(true);
+  });
+  it.each([
+    "",
+    "abc",
+    "123e4567-e89b-12d3-a456-42661417400",
+    "x23e4567-e89b-12d3-a456-426614174000",
+  ])("rejeita %j", (entrada) => {
+    expect(ehUuid(entrada)).toBe(false);
+  });
 });

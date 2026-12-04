@@ -30,7 +30,14 @@ export function validarNome(s: string): string | null {
 }
 
 export function caminhoSeguro(s: string | null | undefined): string {
-  if (!s || !s.startsWith("/") || s.startsWith("//") || s.includes("\\")) return "/";
+  if (!s || !s.startsWith("/") || s.startsWith("//") || s.includes("\\"))
+    return "/";
   if (/[\u0000-\u001f]/.test(s)) return "/";
   return s;
+}
+
+export function ehUuid(s: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    s,
+  );
 }

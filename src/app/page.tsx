@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { exigirAcesso } from "@/lib/grupo";
 import { urlFoto } from "@/lib/perfil";
 import { formatarCodigoConvite } from "@/lib/validacao";
@@ -33,6 +34,9 @@ async function Inicio() {
           </li>
         ))}
       </ul>
+      <Link href="/perfil" className="text-sm text-neutral-300 underline">
+        Perfil e grupo
+      </Link>
       <form action="/sair" method="POST">
         <button type="submit" className="text-sm text-neutral-400 underline">
           Sair da conta
