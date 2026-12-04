@@ -26,6 +26,9 @@ as $$
   );
 $$;
 
+-- Só o CHECK da tabela usa este helper (avaliado com os privilégios do dono).
+revoke execute on function public.dias_em_ordem(smallint[]) from public, anon, authenticated;
+
 create table public.rotinas (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -75,7 +78,7 @@ begin
     raise exception 'rotina_invalida';
   end if;
   select array_agg(distinct d order by d) into dias_limpos from unnest(p_dias) d;
-  if cardinality(dias_limpos) not between 2 and 6 then
+  if coalesce(cardinality(dias_limpos), 0) not between 2 and 6 then
     raise exception 'rotina_invalida';
   end if;
 

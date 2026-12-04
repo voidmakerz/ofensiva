@@ -1,5 +1,5 @@
 begin;
-select plan(19);
+select plan(20);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'a@teste.local'),
@@ -64,6 +64,7 @@ select is((select count(*) from public.rotinas), 1::bigint, 'voltar para a vigen
 -- Validação
 select throws_ok($$select public.definir_rotina('{1}')$$, 'P0001', 'rotina_invalida', '1 dia é inválido');
 select throws_ok($$select public.definir_rotina('{1,2,3,4,5,6,7}')$$, 'P0001', 'rotina_invalida', '7 dias é inválido');
+select throws_ok($$select public.definir_rotina('{}')$$, 'P0001', 'rotina_invalida', 'lista vazia é inválida');
 select throws_ok($$select public.definir_rotina('{0,2}')$$, 'P0001', 'rotina_invalida', 'dia 0 é inválido');
 
 -- Sem perfil
