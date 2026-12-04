@@ -1,5 +1,5 @@
 // Sem imports de servidor: usado também por componentes de cliente.
-const REGEX_UUID_JPG = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$/i;
+const REGEX_UUID_JPG = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$/;
 
 export const MAX_COMENTARIO = 280;
 

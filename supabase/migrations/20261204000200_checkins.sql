@@ -9,7 +9,7 @@ create table public.checkins (
   modalidade text not null check (modalidade in ('musculacao', 'boxe', 'outra')),
   comentario text check (comentario is null or char_length(comentario) between 1 and 280),
   -- Caminho no bucket checkins: {group_id}/{user_id}/{uuid}.jpg (validado em fazer_checkin).
-  foto_path text not null,
+  foto_path text not null unique,
   minimo boolean not null default false,
   unique (user_id, data_local)
 );
@@ -70,7 +70,7 @@ create policy checkins_obj_delete on storage.objects for delete to authenticated
   using (
     bucket_id = 'checkins'
     and (storage.foldername(name))[2] = (select auth.uid())::text
-    and not exists (select 1 from public.checkins c where c.foto_path = name)
+    and not exists (select 1 from public.checkins c where c.foto_path = objects.name)
   );
 
 create function public.fazer_checkin(
@@ -115,7 +115,7 @@ begin
   if p_foto_path is null
     or not starts_with(p_foto_path, prefixo)
     or substr(p_foto_path, char_length(prefixo) + 1)
-      !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$'
+      !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$'
     or not exists (
       select 1 from storage.objects o where o.bucket_id = 'checkins' and o.name = p_foto_path
     )
@@ -168,7 +168,9 @@ begin
     return false;
   end if;
 
-  insert into public.reacoes (checkin_id, user_id, emoji) values (p_checkin_id, uid, p_emoji);
+  -- on conflict: toque duplo concorrente não vira erro 23505 (a reação já está ligada).
+  insert into public.reacoes (checkin_id, user_id, emoji) values (p_checkin_id, uid, p_emoji)
+  on conflict do nothing;
   return true;
 end;
 $$;

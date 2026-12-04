@@ -26,7 +26,8 @@ as $$
   );
 $$;
 
--- Só o CHECK da tabela usa este helper (avaliado com os privilégios do dono).
+-- Só o CHECK da tabela usa este helper. Ele roda com o usuário atual, não com o dono;
+-- funciona porque o único insert vem de definir_rotina (security definer).
 revoke execute on function public.dias_em_ordem(smallint[]) from public, anon, authenticated;
 
 create table public.rotinas (

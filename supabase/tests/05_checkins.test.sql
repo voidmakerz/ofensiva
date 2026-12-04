@@ -1,5 +1,5 @@
 begin;
-select plan(32);
+select plan(38);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'a@teste.local'),
@@ -121,6 +121,8 @@ select is(public.alternar_reacao(current_setting('t.ck_a')::uuid, '🔥'), true,
 select is((select count(*) from public.reacoes), 1::bigint, 'B vê a reação');
 select is(public.alternar_reacao(current_setting('t.ck_a')::uuid, '🔥'), false, 'B reage de novo: remove');
 select is((select count(*) from public.reacoes where checkin_id = current_setting('t.ck_a')::uuid and user_id = 'bbbbbbbb-0000-0000-0000-000000000002'), 0::bigint, 'a reação de B some depois de remover');
+select is(public.alternar_reacao(current_setting('t.ck_a')::uuid, '🔥'), true, 'B reage de novo em sequência: adiciona');
+select is((select count(*) from public.reacoes where checkin_id = current_setting('t.ck_a')::uuid and user_id = 'bbbbbbbb-0000-0000-0000-000000000002'), 1::bigint, 'a sequência de alternâncias deixa uma só reação');
 select throws_ok(
   format($$select public.alternar_reacao(%L, '😀')$$, current_setting('t.ck_a')),
   'P0001', 'emoji_invalido', 'emoji fora da lista');
@@ -144,6 +146,28 @@ select throws_ok(
 select throws_ok(
   format($$insert into public.reacoes (checkin_id, user_id, emoji) values (%L, 'aaaaaaaa-0000-0000-0000-000000000001', '🔥')$$, current_setting('t.ck_b')),
   '42501', null, 'insert direto em reacoes negado');
+
+-- Limpeza de fotos: foto referenciada por check-in não some; a não referenciada da própria pasta some
+set local storage.allow_delete_query = 'true';
+select lives_ok(
+  format($$insert into storage.objects (bucket_id, name, owner_id) values ('checkins', %L, 'aaaaaaaa-0000-0000-0000-000000000001')$$,
+    current_setting('t.g1') || '/aaaaaaaa-0000-0000-0000-000000000001/66666666-6666-6666-6666-666666666666.jpg'),
+  'A envia uma foto que não vira check-in');
+delete from storage.objects where bucket_id = 'checkins' and name in (
+  current_setting('t.g1') || '/aaaaaaaa-0000-0000-0000-000000000001/11111111-1111-1111-1111-111111111111.jpg',
+  current_setting('t.g1') || '/aaaaaaaa-0000-0000-0000-000000000001/66666666-6666-6666-6666-666666666666.jpg');
+select is((select count(*) from storage.objects where bucket_id = 'checkins'
+  and name = current_setting('t.g1') || '/aaaaaaaa-0000-0000-0000-000000000001/11111111-1111-1111-1111-111111111111.jpg'), 1::bigint, 'foto referenciada por check-in não é apagada');
+select is((select count(*) from storage.objects where bucket_id = 'checkins'
+  and name = current_setting('t.g1') || '/aaaaaaaa-0000-0000-0000-000000000001/66666666-6666-6666-6666-666666666666.jpg'), 0::bigint, 'foto não referenciada da própria pasta é apagada');
+
+-- Uma foto não serve para dois check-ins
+reset role;
+select throws_ok(
+  format($$insert into public.checkins (user_id, group_id, data_local, modalidade, foto_path) values ('aaaaaaaa-0000-0000-0000-000000000001', %L, '2020-01-01', 'boxe', %L)$$,
+    current_setting('t.g1')::uuid,
+    current_setting('t.g1') || '/aaaaaaaa-0000-0000-0000-000000000001/11111111-1111-1111-1111-111111111111.jpg'),
+  '23505', null, 'mesma foto em dois check-ins é recusada');
 
 select * from finish();
 rollback;
