@@ -11,6 +11,7 @@ const MENSAGENS: Record<string, string> = {
   transfira_admin: "Antes de sair, passe o cargo de admin para outra pessoa.",
   membro_invalido: "Essa pessoa não é membro do grupo.",
   nome_invalido: "O nome deve ter de 1 a 40 caracteres.",
+  rotina_invalida: "Escolha de 2 a 6 dias de treino.",
 };
 
 // Códigos do Supabase Auth para limite de envio/requisições (HTTP 429).

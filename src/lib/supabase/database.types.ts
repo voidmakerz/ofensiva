@@ -71,6 +71,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"rotinas": {
+                  Row: {
+                    "criado_em": string,"dias": (number)[],"id": string,"user_id": string,"vale_a_partir_de": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"dias": (number)[],"id"?: string,"user_id": string,"vale_a_partir_de": string
+                  }
+                  Update: {
+                    "criado_em"?: string,"dias"?: (number)[],"id"?: string,"user_id"?: string,"vale_a_partir_de"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -91,6 +105,23 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"definir_rotina":
+{ Args: { "p_dias": (number)[] }; Returns: {
+              "criado_em": string,
+"dias": (number)[],
+"id": string,
+"user_id": string,
+"vale_a_partir_de": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "rotinas"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"dias_em_ordem":
+{ Args: { "p_dias": (number)[] }; Returns: boolean
+                           },
 "entrar_no_grupo":
 { Args: { "p_codigo": string }; Returns: {
               "codigo_convite": string,
@@ -113,6 +144,9 @@ isOneToOne: false
                            },
 "gerar_novo_codigo":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"hoje_sp":
+{ Args: { "p_agora"?: string }; Returns: string
                            },
 "meu_grupo_id":
 { Args: Record<PropertyKey, never>; Returns: string

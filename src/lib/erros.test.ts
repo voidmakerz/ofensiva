@@ -11,6 +11,9 @@ describe("mensagemDeErro", () => {
       "Antes de sair, passe o cargo de admin para outra pessoa.",
     );
   });
+  it("traduz rotina_invalida", () => {
+    expect(mensagemDeErro({ message: "rotina_invalida" })).toBe("Escolha de 2 a 6 dias de treino.");
+  });
   it("usa a mensagem padrão para erros desconhecidos", () => {
     expect(mensagemDeErro(new Error("qualquer"))).toBe("Algo deu errado. Tente de novo.");
     expect(mensagemDeErro(null)).toBe("Algo deu errado. Tente de novo.");
