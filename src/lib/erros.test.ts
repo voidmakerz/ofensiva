@@ -14,6 +14,10 @@ describe("mensagemDeErro", () => {
   it("traduz rotina_invalida", () => {
     expect(mensagemDeErro({ message: "rotina_invalida" })).toBe("Escolha de 2 a 6 dias de treino.");
   });
+  it("traduz os códigos de check-in e reação", () => {
+    expect(mensagemDeErro({ message: "ja_fez_checkin" })).toBe("Você já fez check-in hoje.");
+    expect(mensagemDeErro({ message: "checkin_proprio" })).toBe("Você não pode reagir ao próprio check-in.");
+  });
   it("usa a mensagem padrão para erros desconhecidos", () => {
     expect(mensagemDeErro(new Error("qualquer"))).toBe("Algo deu errado. Tente de novo.");
     expect(mensagemDeErro(null)).toBe("Algo deu errado. Tente de novo.");

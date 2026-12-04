@@ -12,6 +12,14 @@ const MENSAGENS: Record<string, string> = {
   membro_invalido: "Essa pessoa não é membro do grupo.",
   nome_invalido: "O nome deve ter de 1 a 40 caracteres.",
   rotina_invalida: "Escolha de 2 a 6 dias de treino.",
+  sem_rotina: "Defina sua rotina de treino primeiro.",
+  ja_fez_checkin: "Você já fez check-in hoje.",
+  foto_invalida: "Não foi possível usar essa foto. Tente de novo.",
+  modalidade_invalida: "Escolha uma modalidade.",
+  comentario_invalido: "O comentário pode ter até 280 caracteres.",
+  checkin_invalido: "Esse check-in não está mais disponível.",
+  checkin_proprio: "Você não pode reagir ao próprio check-in.",
+  emoji_invalido: "Reação inválida.",
 };
 
 // Códigos do Supabase Auth para limite de envio/requisições (HTTP 429).

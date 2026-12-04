@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "group_members": {
+            "checkins": {
+                  Row: {
+                    "comentario": string | null,"criado_em": string,"data_local": string,"foto_path": string,"group_id": string,"id": string,"minimo": boolean,"modalidade": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comentario"?: string | null,"criado_em"?: string,"data_local": string,"foto_path": string,"group_id": string,"id"?: string,"minimo"?: boolean,"modalidade": string,"user_id": string
+                  }
+                  Update: {
+                    "comentario"?: string | null,"criado_em"?: string,"data_local"?: string,"foto_path"?: string,"group_id"?: string,"id"?: string,"minimo"?: boolean,"modalidade"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "checkins_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"group_members": {
                   Row: {
                     "entrou_em": string,"group_id": string,"id": string,"papel": string,"saiu_em": string | null,"user_id": string
                   }
@@ -71,6 +91,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"reacoes": {
+                  Row: {
+                    "checkin_id": string,"criado_em": string,"emoji": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checkin_id": string,"criado_em"?: string,"emoji": string,"user_id": string
+                  }
+                  Update: {
+                    "checkin_id"?: string,"criado_em"?: string,"emoji"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reacoes_checkin_id_fkey"
+      columns: ["checkin_id"]
+isOneToOne: false
+      referencedRelation: "checkins"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"rotinas": {
                   Row: {
                     "criado_em": string,"dias": (number)[],"id": string,"user_id": string,"vale_a_partir_de": string
@@ -91,7 +131,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "criar_grupo":
+            "alternar_reacao":
+{ Args: { "p_checkin_id": string,"p_emoji": string }; Returns: boolean
+                           },
+"criar_grupo":
 { Args: { "p_nome": string }; Returns: {
               "codigo_convite": string,
 "criado_em": string,
@@ -139,6 +182,24 @@ isOneToOne: false
 "exigir_perfil":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"fazer_checkin":
+{ Args: { "p_comentario": string,"p_foto_path": string,"p_minimo": boolean,"p_modalidade": string }; Returns: {
+              "comentario": string | null,
+"criado_em": string,
+"data_local": string,
+"foto_path": string,
+"group_id": string,
+"id": string,
+"minimo": boolean,
+"modalidade": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "checkins"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "gerar_codigo_convite":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
