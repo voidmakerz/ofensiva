@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { FormularioPerfil } from "@/components/FormularioPerfil";
 import { modalidadeValida } from "@/lib/modalidades";
 import { buscarMeuPerfil, urlFoto } from "@/lib/perfil";
+import { destinoObrigatorio } from "@/lib/roteamento";
 import { usuarioAtual } from "@/lib/supabase/servidor";
 import { caminhoSeguro } from "@/lib/validacao";
 
@@ -15,14 +16,18 @@ async function Perfil({
   const destino = caminhoSeguro(Array.isArray(proximo) ? proximo[0] : proximo);
 
   const usuario = await usuarioAtual();
-  if (!usuario) redirect(`/entrar?proximo=${encodeURIComponent("/boas-vindas")}`);
+  const voltar = destinoObrigatorio(
+    { logado: !!usuario, temPerfil: true, temGrupo: true },
+    `/boas-vindas?proximo=${encodeURIComponent(destino)}`,
+  );
+  if (voltar) redirect(voltar);
 
   const perfil = await buscarMeuPerfil();
   const fotoUrl = await urlFoto(perfil?.foto_path ?? null);
 
   return (
     <FormularioPerfil
-      userId={usuario.id}
+      userId={usuario!.id}
       proximo={destino}
       nomeInicial={perfil?.nome ?? ""}
       modalidadeInicial={perfil && modalidadeValida(perfil.modalidade) ? perfil.modalidade : null}
