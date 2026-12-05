@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ofensiva — protótipo visual (Fase 0)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fundo: #15110e;
+    --superficie: #211b17;
+    --superficie-2: #2c241f;
+    --borda: #3a302a;
+    --texto: #f6eee6;
+    --texto-2: #b9aa9c;
+    --brasa: #ff6a2b;
+    --brasa-escura: #c9461a;
+    --tinta-brasa: #1f0f06;
+    --verde: #43d17a;
+    --azul: #5aa9ff;
+    --amarelo: #ffc84a;
+    --titulo: "Baloo 2", system-ui, sans-serif;
+    --corpo: "Nunito", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0c0a08; color: var(--texto); font-family: var(--corpo); }
+  .pagina { max-width: 1600px; margin: 0 auto; padding: 40px 24px 80px; }
+  .pagina > h1 { font-family: var(--titulo); font-size: 34px; margin: 0 0 4px; }
+  .pagina > p { color: var(--texto-2); margin: 0 0 32px; font-size: 17px; }
+  h2.secao { font-family: var(--titulo); font-size: 24px; margin: 48px 0 16px; }
+
+  .humores { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .humor { background: var(--superficie); border: 1px solid var(--borda); border-radius: 20px; padding: 16px; text-align: center; }
+  .humor b { display: block; font-family: var(--titulo); font-size: 19px; margin-top: 4px; }
+  .humor span { color: var(--texto-2); font-size: 14px; }
+
+  .celulares { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  .rotulo { color: var(--texto-2); font-weight: 700; margin: 0 0 10px 4px; }
+  .celular { width: 375px; height: 780px; background: var(--fundo); border: 8px solid #2a2a2a; border-radius: 44px; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  .rolagem { flex: 1; overflow-y: auto; padding: 20px 18px 24px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: none; }
+  .topo { display: flex; align-items: center; justify-content: space-between; }
+  .topo h1 { font-family: var(--titulo); font-size: 24px; margin: 0; line-height: 1.1; }
+  .topo small { color: var(--texto-2); font-size: 13px; font-weight: 700; }
+  .avatar { width: 38px; height: 38px; flex: none; border-radius: 50%; background: var(--superficie-2); border: 2px solid var(--brasa); display: grid; place-items: center; font-weight: 800; }
+
+  .fala { display: flex; align-items: flex-end; gap: 6px; }
+  .fala > div:first-child { flex: none; }
+  .balao { position: relative; background: var(--superficie-2); border: 1px solid var(--borda); border-radius: 18px 18px 18px 4px; padding: 12px 14px; font-size: 16px; line-height: 1.35; font-weight: 600; margin-bottom: 18px; }
+  .balao strong { color: var(--brasa); }
+
+  .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: 20px; padding: 16px; }
+  .cartao-titulo { display: flex; align-items: center; justify-content: space-between; font-weight: 800; color: var(--texto-2); font-size: 14px; }
+  .ajuda { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--borda); background: transparent; color: var(--texto-2); display: grid; place-items: center; font: 800 14px var(--corpo); }
+  .contagem { font-family: var(--titulo); font-size: 34px; line-height: 1; margin: 8px 0 12px; }
+  .contagem small { font-family: var(--corpo); font-size: 15px; color: var(--texto-2); font-weight: 700; }
+  .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .dia { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: var(--texto-2); }
+  .bolinha { width: 36px; height: 36px; border-radius: 50%; background: var(--superficie-2); border: 2px solid transparent; display: grid; place-items: center; }
+  .bolinha.feito { background: var(--verde); color: #08311a; }
+  .bolinha.hoje { border-color: var(--brasa); box-shadow: 0 0 0 4px rgba(255,106,43,.18); }
+  .bolinha.rotina::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--texto-2); opacity: .6; }
+  .barra { height: 10px; border-radius: 99px; background: var(--superficie-2); margin-top: 14px; overflow: hidden; }
+  .barra i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--brasa), var(--amarelo)); }
+
+  .botao { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; border: 0; border-radius: 18px; font: 800 19px var(--corpo); padding: 18px; cursor: pointer; text-decoration: none; }
+  .botao.principal { background: var(--brasa); color: var(--tinta-brasa); box-shadow: 0 5px 0 var(--brasa-escura); }
+  .botao.secundario { background: transparent; color: var(--texto); border: 2px solid var(--borda); font-size: 16px; padding: 14px; }
+  .botao small { font-size: 13px; font-weight: 700; opacity: .8; }
+
+  .numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .numero { background: var(--superficie); border: 1px solid var(--borda); border-radius: 18px; padding: 12px 10px; position: relative; }
+  .numero .ajuda { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; font-size: 12px; }
+  .numero b { display: flex; align-items: center; gap: 4px; font-family: var(--titulo); font-size: 26px; line-height: 1.1; margin-top: 6px; }
+  .numero span { font-size: 12px; font-weight: 700; color: var(--texto-2); }
+  .dica { background: #16253a; border: 1px solid #2c4a72; color: #d6e8ff; border-radius: 14px; padding: 10px 12px; font-size: 14px; line-height: 1.4; font-weight: 600; }
+  .dica b { color: var(--azul); }
+
+  .forca { display: flex; gap: 12px; align-items: center; background: #2a1a12; border: 1px solid #5a3220; border-radius: 18px; padding: 12px 14px; }
+  .forca p { margin: 0; font-size: 14px; font-weight: 700; flex: 1; }
+  .forca p span { display: block; color: var(--texto-2); font-weight: 600; }
+  .forca button { border: 0; border-radius: 12px; background: var(--brasa); color: var(--tinta-brasa); font: 800 14px var(--corpo); padding: 8px 12px; }
+
+  .abas { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--superficie); border-top: 1px solid var(--borda); padding: 8px 4px 14px; }
+  .aba { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 800; color: var(--texto-2); }
+  .aba.ativa { color: var(--brasa); }
+  .aba svg { width: 26px; height: 26px; }
+
+  .cabecalho { display: flex; align-items: center; gap: 10px; }
+  .cabecalho h1 { font-family: var(--titulo); font-size: 24px; margin: 0; }
+  .voltar { width: 40px; height: 40px; border-radius: 50%; background: var(--superficie); border: 1px solid var(--borda); display: grid; place-items: center; color: var(--texto); }
+  .foto { border: 2.5px dashed var(--borda); border-radius: 20px; height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--texto-2); font-weight: 800; background: var(--superficie); }
+  .foto svg { width: 44px; height: 44px; color: var(--brasa); }
+  .rotulo-campo { font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+  .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .chip { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 16px; border: 2px solid var(--borda); background: var(--superficie); font-weight: 800; font-size: 14px; }
+  .chip svg { width: 28px; height: 28px; }
+  .chip.marcado { border-color: var(--brasa); background: #2f1a10; color: #ffd9c7; }
+  textarea { width: 100%; height: 76px; border-radius: 16px; border: 2px solid var(--borda); background: var(--superficie); color: var(--texto); font: 600 15px var(--corpo); padding: 12px; resize: none; }
+  .alternar { display: flex; align-items: center; gap: 12px; background: var(--superficie); border: 1px solid var(--borda); border-radius: 16px; padding: 12px 14px; }
+  .alternar p { margin: 0; flex: 1; font-weight: 800; font-size: 15px; }
+  .alternar p span { display: block; color: var(--texto-2); font-weight: 600; font-size: 13px; }
+  .chave { width: 50px; height: 30px; flex: none; border-radius: 99px; background: var(--superficie-2); border: 2px solid var(--borda); position: relative; }
+  .chave::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--texto-2); }
+
+  .sucesso { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 10px; position: relative; overflow: hidden; }
+  .sucesso h1 { font-family: var(--titulo); font-size: 34px; margin: 0; line-height: 1; }
+  .sucesso p { margin: 0; color: var(--texto-2); font-size: 17px; font-weight: 700; }
+  .selos { display: flex; gap: 8px; margin: 8px 0 16px; }
+  .selo { background: var(--superficie); border: 1px solid var(--borda); border-radius: 99px; padding: 6px 12px; font-weight: 800; font-size: 14px; display: flex; gap: 6px; align-items: center; }
+  .confete { position: absolute; width: 8px; height: 14px; border-radius: 2px; top: -20px; animation: cair 2.8s linear infinite; }
+  @keyframes cair { to { transform: translateY(820px) rotate(540deg); } }
+  .pula { animation: pular 1.4s ease-in-out infinite; transform-origin: bottom center; }
+  @keyframes pular { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-14px) scale(1.03, .97); } }
+
+  .passos { display: flex; gap: 6px; justify-content: center; }
+  .passos i { width: 28px; height: 8px; border-radius: 99px; background: var(--superficie-2); }
+  .passos i.atual { background: var(--brasa); }
+  .boasvindas { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 22px 26px; }
+  .boasvindas h1 { font-family: var(--titulo); font-size: 30px; line-height: 1.1; margin: 0 0 8px; text-align: center; }
+  .boasvindas p { color: var(--texto-2); font-size: 17px; line-height: 1.45; text-align: center; margin: 0; font-weight: 600; }
+  .boasvindas p b { color: var(--azul); }
+
+  @media (prefers-reduced-motion: reduce) { .confete, .pula { animation: none; } .confete { display: none; } }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Ofensiva — protótipo visual</h1>
+  <p>Fase 0: só para aprovar o jeito. Nada disto está no app ainda. Cores, fontes e o Jab podem mudar.</p>
+
+  <h2 class="secao">Jab, o tatu-bola boxeador</h2>
+  <div class="humores" id="humores"></div>
+
+  <h2 class="secao">Telas</h2>
+  <div class="celulares">
+
+    <div>
+      <p class="rotulo">Início — diz o próximo passo</p>
+      <div class="celular">
+        <div class="rolagem">
+          <div class="topo">
+            <div><small>Seu grupo</small><h1>Galera do Treino</h1></div>
+            <div class="avatar">A</div>
+          </div>
+
+          <div class="forca">
+            <div class="avatar" style="border-color: var(--amarelo)">B</div>
+            <p>Bruno pediu força<span>Manda um incentivo!</span></p>
+            <button>Responder</button>
+          </div>
+
+          <div class="fala">
+            <div data-jab="feliz" data-tam="104"></div>
+            <div class="balao">E aí, Ana! Faltam <strong>2 treinos</strong> pra fechar a semana. Bora hoje?</div>
+          </div>
+
+          <a class="botao principal" href="#"><span data-icone="camera"></span>Fazer check-in de hoje</a>
+
+          <div class="cartao">
+            <div class="cartao-titulo">Sua semana <button class="ajuda" aria-label="O que é isto?">?</button></div>
+            <div class="contagem">1 de 3 <small>treinos</small></div>
+            <div class="dias">
+              <div class="dia"><div class="bolinha feito" data-icone="check"></div>Seg</div>
+              <div class="dia"><div class="bolinha"></div>Ter</div>
+              <div class="dia"><div class="bolinha hoje rotina"></div>Qua</div>
+              <div class="dia"><div class="bolinha"></div>Qui</div>
+              <div class="dia"><div class="bolinha rotina"></div>Sex</div>
+              <div class="dia"><div class="bolinha"></div>Sáb</div>
+              <div class="dia"><div class="bolinha"></div>Dom</div>
+            </div>
+            <div class="barra"><i style="width: 33%"></i></div>
+          </div>
+
+          <div class="numeros">
+            <div class="numero"><button class="ajuda" aria-label="O que é ofensiva?">?</button><span>Ofensiva</span><b><span data-icone="chama" style="color: var(--brasa)"></span>4</b><span>semanas</span></div>
+            <div class="numero" style="border-color: #2c4a72"><button class="ajuda" aria-label="O que é escudo?" style="border-color: var(--azul); color: var(--azul)">?</button><span>Escudos</span><b><span data-icone="escudo" style="color: var(--azul)"></span>1</b><span>de 2</span></div>
+            <div class="numero"><button class="ajuda" aria-label="O que é ofensiva do grupo?">?</button><span>Grupo</span><b><span data-icone="grupo" style="color: var(--verde)"></span>4</b><span>semanas</span></div>
+          </div>
+          <div class="dica"><b>Escudo:</b> a cada 4 semanas com a meta batida, você ganha 1. Numa semana ruim, ele protege sua ofensiva. Dá pra guardar até 2.</div>
+
+          <a class="botao secundario" href="#">Tô desanimado <small>· pedir força</small></a>
+        </div>
+        <nav class="abas">
+          <div class="aba ativa"><span data-icone="casa"></span>Início</div>
+          <div class="aba"><span data-icone="fotos"></span>Feed</div>
+          <div class="aba"><span data-icone="trofeu"></span>Ranking</div>
+          <div class="aba"><span data-icone="presente"></span>Prêmios</div>
+          <div class="aba"><span data-icone="usuario"></span>Perfil</div>
+        </nav>
+      </div>
+    </div>
+
+    <div>
+      <p class="rotulo">Check-in — campos que se explicam</p>
+      <div class="celular">
+        <div class="rolagem">
+          <div class="cabecalho"><span class="voltar" data-icone="voltar"></span><h1>Check-in de hoje</h1></div>
+          <div class="fala">
+            <div data-jab="guarda" data-tam="80"></div>
+            <div class="balao">Mostra pro grupo como foi o treino!</div>
+          </div>
+          <div class="foto"><span data-icone="camera"></span>Tirar ou escolher foto<small style="font-weight:600">obrigatória</small></div>
+          <div>
+            <div class="rotulo-campo">O que você treinou?</div>
+            <div class="chips">
+              <div class="chip"><span data-icone="halter"></span>Musculação</div>
+              <div class="chip marcado"><span data-icone="luva"></span>Boxe</div>
+              <div class="chip"><span data-icone="estrela"></span>Outra</div>
+            </div>
+          </div>
+          <div>
+            <div class="rotulo-campo">Quer contar algo? <span style="color:var(--texto-2);font-weight:600">(opcional)</span></div>
+            <textarea placeholder="Ex.: hoje bati meu recorde no saco!"></textarea>
+          </div>
+          <div class="alternar">
+            <p>Treino mínimo<span>Dia corrido? Um treino curto vale igual.</span></p>
+            <div class="chave"></div>
+          </div>
+          <a class="botao principal" href="#"><span data-icone="check"></span>Enviar check-in</a>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <p class="rotulo">Check-in feito — comemoração</p>
+      <div class="celular">
+        <div class="sucesso" id="sucesso">
+          <div class="pula" data-jab="comemorando" data-tam="190"></div>
+          <h1>Check-in feito!</h1>
+          <p>2 de 3 na semana. Falta só 1!</p>
+          <div class="selos">
+            <span class="selo"><span data-icone="chama" style="color:var(--brasa)"></span>4 semanas</span>
+            <span class="selo"><span data-icone="escudo" style="color:var(--azul)"></span>1 escudo</span>
+          </div>
+          <a class="botao principal" href="#">Ver o feed do grupo</a>
+          <a class="botao secundario" href="#">Voltar ao início</a>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <p class="rotulo">Primeira vez — o Jab explica as regras</p>
+      <div class="celular">
+        <div class="boasvindas">
+          <div class="passos"><i></i><i class="atual"></i><i></i></div>
+          <div style="display:flex; justify-content:center"><div data-jab="escudo" data-tam="210"></div></div>
+          <div>
+            <h1>Meu casco é seu escudo</h1>
+            <p>Bateu a meta 4 semanas? Você ganha um <b>escudo</b>. Se uma semana der ruim, ele segura sua ofensiva.</p>
+          </div>
+          <a class="botao principal" href="#">Entendi, próximo</a>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <p class="rotulo">Feed vazio — nunca uma tela morta</p>
+      <div class="celular">
+        <div class="rolagem">
+          <div class="cabecalho"><h1>Feed do grupo</h1></div>
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center">
+            <div data-jab="preocupado" data-tam="170"></div>
+            <h2 style="font-family:var(--titulo); font-size:26px; margin:0">Ninguém treinou ainda hoje</h2>
+            <p style="margin:0; color:var(--texto-2); font-size:16px; font-weight:600">Que tal ser o primeiro? Seu check-in aparece aqui pro grupo todo.</p>
+            <a class="botao principal" href="#"><span data-icone="camera"></span>Fazer check-in</a>
+          </div>
+        </div>
+        <nav class="abas">
+          <div class="aba"><span data-icone="casa"></span>Início</div>
+          <div class="aba ativa"><span data-icone="fotos"></span>Feed</div>
+          <div class="aba"><span data-icone="trofeu"></span>Ranking</div>
+          <div class="aba"><span data-icone="presente"></span>Prêmios</div>
+          <div class="aba"><span data-icone="usuario"></span>Perfil</div>
+        </nav>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const C = {
+    casco: "#8f7b66", faixas: "#6f5e4d", pele: "#a3907a", barriga: "#ead7ba",
+    nariz: "#3a2e24", luva: "#e8452c", luvaBrilho: "#ff8a6a", punho: "#f4ede4",
+    olho: "#2a211a", faixa: "#e8452c", bochecha: "#f08a78", azul: "#5aa9ff",
+  };
+
+  function luva(x, y) {
+    return `<circle cx="${x}" cy="${y}" r="17" fill="${C.luva}"/>
+      <circle cx="${x - 6}" cy="${y - 6}" r="5" fill="${C.luvaBrilho}" opacity=".8"/>
+      <rect x="${x - 12}" y="${y + 11}" width="24" height="9" rx="3" fill="${C.punho}"/>`;
+  }
+  function braco(x1, y1, x2, y2) {
+    return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${C.pele}" stroke-width="11" stroke-linecap="round"/>`;
+  }
+
+  const olhos = {
+    normal: () => [86, 114].map((x) => `<circle cx="${x}" cy="70" r="7.5" fill="#fff"/><circle cx="${x + 1}" cy="71" r="4" fill="${C.olho}"/><circle cx="${x + 2.5}" cy="69" r="1.4" fill="#fff"/>`).join(""),
+    feliz: () => [86, 114].map((x) => `<path d="M${x - 7} 73 Q${x} 63 ${x + 7} 73" stroke="${C.olho}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`).join(""),
+    preocupado: () => olhos.normal() + `<path d="M78 61 L93 56" stroke="${C.olho}" stroke-width="3" stroke-linecap="round"/><path d="M107 56 L122 61" stroke="${C.olho}" stroke-width="3" stroke-linecap="round"/>`,
+    triste: () => [86, 114].map((x) => `<circle cx="${x}" cy="72" r="7" fill="#fff"/><circle cx="${x}" cy="74" r="3.6" fill="${C.olho}"/><path d="M${x - 8} 67 L${x + 8} 67" stroke="${C.pele}" stroke-width="5"/>`).join("") + `<path d="M78 60 L93 56" stroke="${C.olho}" stroke-width="3" stroke-linecap="round"/><path d="M107 56 L122 60" stroke="${C.olho}" stroke-width="3" stroke-linecap="round"/>`,
+    firme: () => olhos.normal() + `<path d="M78 59 L93 63" stroke="${C.olho}" stroke-width="3" stroke-linecap="round"/><path d="M107 63 L122 59" stroke="${C.olho}" stroke-width="3" stroke-linecap="round"/>`,
+  };
+  const bocas = {
+    sorriso: `<path d="M91 101 Q100 109 109 101" stroke="${C.olho}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+    aberta: `<path d="M89 99 Q100 118 111 99 Z" fill="#6b231c"/><path d="M93 106 Q100 111 107 106" fill="#ff8a8a"/>`,
+    ondulada: `<path d="M91 104 Q95.5 99 100 104 Q104.5 109 109 104" stroke="${C.olho}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+    triste: `<path d="M92 106 Q100 99 108 106" stroke="${C.olho}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+    firme: `<path d="M93 102 Q100 106 107 102" stroke="${C.olho}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+  };
+
+  function corpo({ olho, boca, luvas, bochechas, escudo }) {
+    const [[lx, ly], [rx, ry]] = luvas;
+    return `
+      <ellipse cx="100" cy="199" rx="54" ry="7" fill="#000" opacity=".35"/>
+      <path d="M142 172 Q176 180 170 156" stroke="${C.faixas}" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <ellipse cx="76" cy="191" rx="17" ry="9" fill="${C.faixas}"/>
+      <ellipse cx="124" cy="191" rx="17" ry="9" fill="${C.faixas}"/>
+      ${escudo ? `<ellipse cx="100" cy="138" rx="63" ry="59" fill="none" stroke="${C.azul}" stroke-width="5" opacity=".9"/><ellipse cx="100" cy="138" rx="71" ry="67" fill="none" stroke="${C.azul}" stroke-width="2" opacity=".4"/>` : ""}
+      <ellipse cx="100" cy="138" rx="55" ry="51" fill="${C.casco}"/>
+      <path d="M53 118 Q100 96 147 118" stroke="${C.faixas}" stroke-width="4.5" fill="none"/>
+      <path d="M47 139 Q100 116 153 139" stroke="${C.faixas}" stroke-width="4.5" fill="none"/>
+      <path d="M51 161 Q100 139 149 161" stroke="${C.faixas}" stroke-width="4.5" fill="none"/>
+      <ellipse cx="100" cy="153" rx="30" ry="31" fill="${C.barriga}"/>
+      <path d="M86 140 Q100 136 114 140 M84 154 Q100 150 116 154 M86 168 Q100 164 114 168" stroke="#d6bf9e" stroke-width="2" fill="none"/>
+      ${braco(64, 122, lx, ly)}${braco(136, 122, rx, ry)}
+      <ellipse cx="76" cy="47" rx="7" ry="11" fill="${C.pele}" transform="rotate(-28 76 47)"/>
+      <ellipse cx="76" cy="48" rx="3" ry="6" fill="#d9a59a" transform="rotate(-28 76 48)"/>
+      <ellipse cx="124" cy="47" rx="7" ry="11" fill="${C.pele}" transform="rotate(28 124 47)"/>
+      <ellipse cx="124" cy="48" rx="3" ry="6" fill="#d9a59a" transform="rotate(28 124 48)"/>
+      <ellipse cx="100" cy="72" rx="34" ry="29" fill="${C.pele}"/>
+      <path d="M68 60 Q100 26 132 60 Q100 47 68 60 Z" fill="${C.casco}"/>
+      <path d="M67 56 Q100 42 133 56 L133 65 Q100 51 67 65 Z" fill="${C.faixa}"/>
+      <path d="M131 57 L152 49 L147 63 Z" fill="${C.faixa}"/><path d="M131 61 L153 68 L141 74 Z" fill="#c7351f"/>
+      ${olhos[olho]()}
+      ${bochechas ? `<circle cx="75" cy="86" r="5.5" fill="${C.bochecha}" opacity=".55"/><circle cx="125" cy="86" r="5.5" fill="${C.bochecha}" opacity=".55"/>` : ""}
+      <path d="M85 78 Q100 71 115 78 L107 106 Q100 112 93 106 Z" fill="#c4ad92"/>
+      <path d="M92 86 L108 86 M94 94 L106 94" stroke="#ad957a" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="100" cy="106" rx="6.5" ry="4.2" fill="${C.nariz}"/>
+      <g transform="translate(0 13)">${bocas[boca]}</g>
+      ${luva(lx, ly)}${luva(rx, ry)}
+      ${escudo ? `<path d="M158 112 L174 118 L174 132 Q174 144 158 150 Q142 144 142 132 L142 118 Z" fill="${C.azul}" stroke="#d6e8ff" stroke-width="2.5"/><path d="M151 131 L156 137 L166 124" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
+    `;
+  }
+
+  function bola() {
+    return `
+      <ellipse cx="100" cy="199" rx="56" ry="7" fill="#000" opacity=".35"/>
+      <ellipse cx="74" cy="92" rx="8" ry="15" fill="${C.pele}" transform="rotate(-35 74 92)"/>
+      <ellipse cx="90" cy="86" rx="8" ry="15" fill="${C.pele}" transform="rotate(-15 90 86)"/>
+      <circle cx="102" cy="142" r="58" fill="${C.casco}"/>
+      <path d="M62 100 Q50 142 62 184" stroke="${C.faixas}" stroke-width="4.5" fill="none"/>
+      <path d="M84 86 Q70 142 84 198" stroke="${C.faixas}" stroke-width="4.5" fill="none"/>
+      <path d="M108 84 Q94 142 108 200" stroke="${C.faixas}" stroke-width="4.5" fill="none"/>
+      <path d="M132 90 Q120 142 132 194" stroke="${C.faixas}" stroke-width="4.5" fill="none"/>
+      <path d="M152 108 Q144 142 152 176" stroke="${C.faixas}" stroke-width="4.5" fill="none"/>
+      <path d="M60 128 Q78 120 84 140 Q74 156 58 150 Z" fill="${C.pele}"/>
+      <path d="M64 136 Q69 140 74 136" stroke="${C.olho}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="57" cy="146" rx="5" ry="3.5" fill="${C.nariz}"/>
+      <path d="M100 100 Q118 92 136 102" stroke="${C.faixa}" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <text x="138" y="58" font-family="Baloo 2, sans-serif" font-weight="800" font-size="26" fill="#b9aa9c">z</text>
+      <text x="156" y="38" font-family="Baloo 2, sans-serif" font-weight="800" font-size="18" fill="#b9aa9c" opacity=".7">z</text>
+    `;
+  }
+
+  const humores = {
+    feliz:       { titulo: "Feliz",         quando: "treinou hoje, tudo em dia",    desenho: () => corpo({ olho: "feliz", boca: "sorriso", luvas: [[58, 112], [142, 112]], bochechas: true }) },
+    guarda:      { titulo: "Na guarda",     quando: "dia de treino, bora",          desenho: () => corpo({ olho: "firme", boca: "firme", luvas: [[78, 104], [122, 104]] }) },
+    comemorando: { titulo: "Comemorando",   quando: "check-in feito, meta batida",  desenho: () => corpo({ olho: "feliz", boca: "aberta", luvas: [[46, 38], [154, 38]], bochechas: true }) },
+    preocupado:  { titulo: "Preocupado",    quando: "semana acabando, falta treino", desenho: () => corpo({ olho: "preocupado", boca: "ondulada", luvas: [[84, 130], [116, 130]] }) },
+    escudo:      { titulo: "Protegido",     quando: "ganhou ou usou um escudo",     desenho: () => corpo({ olho: "firme", boca: "sorriso", luvas: [[60, 110], [128, 104]], escudo: true }) },
+    triste:      { titulo: "Caiu, levanta", quando: "perdeu a ofensiva",            desenho: () => corpo({ olho: "triste", boca: "triste", luvas: [[50, 168], [150, 168]] }) },
+    dormindo:    { titulo: "Dormindo",      quando: "semana pausada",               desenho: bola },
+  };
+
+  function jab(humor, tam) {
+    return `<svg viewBox="0 0 200 210" width="${tam}" height="${tam * 1.05}" role="img" aria-label="Jab, ${humores[humor].titulo.toLowerCase()}">${humores[humor].desenho()}</svg>`;
+  }
+
+  document.getElementById("humores").innerHTML = Object.entries(humores)
+    .map(([k, h]) => `<div class="humor">${jab(k, 150)}<b>${h.titulo}</b><span>${h.quando}</span></div>`).join("");
+  document.querySelectorAll("[data-jab]").forEach((el) => { el.innerHTML = jab(el.dataset.jab, Number(el.dataset.tam)); });
+
+  const p = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const icones = {
+    casa: p('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+    fotos: p('<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'),
+    trofeu: p('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8 20h8M9 17h6"/>'),
+    presente: p('<rect x="3" y="9" width="18" height="4" rx="1"/><path d="M5 13v7h14v-7M12 9v11"/><path d="M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 1 6-1.5S14 5 12 9"/>'),
+    usuario: p('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+    camera: p('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+    check: p('<path d="M5 12l5 5 9-10"/>'),
+    voltar: p('<path d="M15 5l-7 7 7 7"/>'),
+    chama: p('<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-6 1-9z"/>'),
+    escudo: p('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
+    grupo: p('<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15.5 14.5A5 5 0 0 1 21.5 19"/>'),
+    halter: p('<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>'),
+    luva: p('<path d="M7 11V7a4 4 0 0 1 4-4h3a5 5 0 0 1 5 5v5a4 4 0 0 1-4 4H9a2 2 0 0 1-2-2"/><path d="M7 11a2.5 2.5 0 0 0 0 5M8 17v4h8v-4"/>'),
+    estrela: p('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'),
+  };
+  document.querySelectorAll("[data-icone]").forEach((el) => { el.insertAdjacentHTML("afterbegin", icones[el.dataset.icone]); });
+
+  const cores = ["#ff6a2b", "#ffc84a", "#43d17a", "#5aa9ff", "#e8452c"];
+  const sucesso = document.getElementById("sucesso");
+  for (let i = 0; i < 26; i++) {
+    const c = document.createElement("i");
+    c.className = "confete";
+    c.style.left = `${Math.random() * 100}%`;
+    c.style.background = cores[i % cores.length];
+    c.style.animationDelay = `${Math.random() * 2.8}s`;
+    c.style.animationDuration = `${2.2 + Math.random() * 1.6}s`;
+    sucesso.appendChild(c);
+  }
+</script>
+</body>
+</html>
