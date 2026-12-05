@@ -102,22 +102,22 @@ export function Notificacoes() {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-neutral-400">
+      <p className="text-sm font-semibold text-apoio">
         Avisamos só quando alguém do grupo pede força e quando respondem ao seu pedido.
       </p>
       <div aria-live="polite" className="contents">
-      {situacao === "carregando" && <p className="text-sm text-neutral-400">Verificando...</p>}
+      {situacao === "carregando" && <p className="text-sm font-semibold text-apoio">Verificando...</p>}
       {situacao === "sem-suporte" && (
-        <p className="text-sm text-neutral-300">Este navegador não recebe notificações.</p>
+        <p className="text-sm font-semibold">Este navegador não recebe notificações.</p>
       )}
       {situacao === "instalar-iphone" && (
-        <p className="text-sm text-neutral-300">
+        <p className="text-sm font-semibold">
           No iPhone (iOS 16.4 ou mais novo), as notificações só funcionam com o app instalado: no Safari, toque em
           Compartilhar e depois em &quot;Adicionar à Tela de Início&quot;. Abra o Ofensiva pelo ícone e volte aqui.
         </p>
       )}
       {situacao === "bloqueado" && (
-        <p className="text-sm text-neutral-300">
+        <p className="text-sm font-semibold">
           As notificações estão bloqueadas para este site. Libere nas configurações do navegador e volte aqui.
         </p>
       )}
@@ -126,19 +126,19 @@ export function Notificacoes() {
           type="button"
           onClick={ativar}
           disabled={ocupado}
-          className="rounded-lg bg-neutral-100 px-4 py-2 font-medium text-neutral-950 disabled:opacity-50"
+          className="botao-principal py-3 text-base"
         >
           {ocupado ? "Ativando..." : "Ativar notificações"}
         </button>
       )}
       {situacao === "ligado" && (
         <>
-          <p className="text-sm text-green-300">Notificações ativadas neste aparelho.</p>
+          <p className="text-sm font-bold text-verde">Notificações ativadas neste aparelho.</p>
           <button
             type="button"
             onClick={desativar}
             disabled={ocupado}
-            className="self-start text-sm text-neutral-400 underline disabled:opacity-50"
+            className="botao-texto self-start"
           >
             Desativar
           </button>
@@ -146,11 +146,11 @@ export function Notificacoes() {
       )}
       </div>
       {erro && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="mensagem-erro">
           {erro}
         </p>
       )}
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs font-semibold text-apoio">
         No iPhone, as notificações precisam do iOS 16.4 ou mais novo e do app instalado na tela de início.
       </p>
     </div>

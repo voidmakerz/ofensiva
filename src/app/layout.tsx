@@ -1,17 +1,24 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Baloo_2, Nunito } from "next/font/google";
 import "./globals.css";
+
+// Baloo 2 nos títulos (arredondada, com energia) e Nunito no texto. Servidas pelo próprio app.
+const baloo = Baloo_2({ subsets: ["latin"], variable: "--font-baloo", display: "swap" });
+const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Ofensiva",
   description: "Mantenha sua ofensiva de treinos com o grupo.",
 };
 
+export const viewport: Viewport = {
+  themeColor: "#15110e",
+};
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-neutral-950 text-neutral-100">
-        {children}
-      </body>
+    <html lang="pt-BR" className={`h-full antialiased ${baloo.variable} ${nunito.variable}`}>
+      <body className="flex min-h-full flex-col bg-fundo font-sans text-texto">{children}</body>
     </html>
   );
 }

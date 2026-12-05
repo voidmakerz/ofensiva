@@ -1,4 +1,5 @@
 import { ConfirmarAcao } from "@/components/ConfirmarAcao";
+import { Icone } from "@/components/Icone";
 import { dataLocalSP, formatarDia } from "@/lib/datas";
 import { resumoPausas } from "@/lib/regras/pausa";
 import { domingoDa } from "@/lib/regras/semana";
@@ -22,17 +23,25 @@ export async function SecaoPausa({ userId, className }: { userId: string; classN
 
   return (
     <section className={className}>
-      <h2 className="text-xl font-semibold">Pausar a semana</h2>
-      <p className="text-sm text-neutral-400">
+      <h2 className="flex items-center gap-2 font-titulo text-xl font-extrabold">
+        <Icone nome="pausa" className="h-5 w-5 text-azul" />
+        Pausar a semana
+      </h2>
+      <p className="text-sm font-semibold text-apoio">
         Viagem, doença ou semana puxada? A semana pausada não soma, não zera a ofensiva e não gasta escudo.
       </p>
       <ul className="flex flex-col gap-4">
         {resumo.semanas.map((s) => (
-          <li key={s.segunda} className="flex flex-col gap-2">
-            <span>
-              <span className="font-medium">{s.rotulo}</span>{" "}
-              <span className="text-sm text-neutral-400">({periodo(s.segunda)})</span>
-              {s.pausada && <span className="ml-2 rounded-full bg-neutral-800 px-2 py-0.5 text-xs">Pausada</span>}
+          <li
+            key={s.segunda}
+            className={`flex flex-col gap-2 rounded-2xl border-2 p-3 ${s.pausada ? "border-azul/50 bg-azul/5" : "border-borda"}`}
+          >
+            <span className="flex flex-wrap items-center gap-x-2">
+              <span className="font-extrabold">{s.rotulo}</span>
+              <span className="text-sm font-semibold text-apoio">{periodo(s.segunda)}</span>
+              {s.pausada && (
+                <span className="rounded-full bg-azul/15 px-2.5 py-0.5 text-xs font-extrabold text-azul">Pausada</span>
+              )}
             </span>
             {s.pausada ? (
               <ConfirmarAcao
@@ -41,6 +50,7 @@ export async function SecaoPausa({ userId, className }: { userId: string; classN
                 rotuloConfirmar="Cancelar pausa"
                 acao={cancelarPausa}
                 campos={{ semana: s.segunda }}
+                icone="seta"
               />
             ) : s.podePausar ? (
               <ConfirmarAcao
@@ -49,18 +59,19 @@ export async function SecaoPausa({ userId, className }: { userId: string; classN
                 rotuloConfirmar="Pausar"
                 acao={pausarSemana}
                 campos={{ semana: s.segunda }}
+                icone="pausa"
               />
             ) : (
-              <span className="text-sm text-neutral-400">Você já usou as {resumo.limite} pausas deste ano.</span>
+              <span className="text-sm font-semibold text-apoio">Você já usou as {resumo.limite} pausas deste ano.</span>
             )}
           </li>
         ))}
       </ul>
-      <p className="text-sm text-neutral-300">
+      <p className="text-sm font-extrabold">
         Pausas em {resumo.ano}: {resumo.usadas} de {resumo.limite}
       </p>
       {resumo.doAno.length > 0 && (
-        <ul className="flex flex-col gap-1 text-sm text-neutral-400">
+        <ul className="flex flex-col gap-1 text-sm font-semibold text-apoio">
           {resumo.doAno.map((p) => (
             <li key={p}>{periodo(p)}</li>
           ))}

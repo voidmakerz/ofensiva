@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { Icone } from "@/components/Icone";
 
 const semAssinatura = () => () => {};
 
@@ -45,29 +46,31 @@ export function CompartilharConvite({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-3xl font-semibold tracking-widest">
+      <p className="text-sm font-semibold text-apoio">Mande o link para quem vai treinar com você. Ou passe o código:</p>
+      <p className="rounded-2xl bg-superficie-2 py-3 text-center font-titulo text-3xl font-extrabold tracking-[0.2em] text-amarelo">
         {codigoFormatado}
       </p>
       <div className="flex gap-2">
         <button
           type="button"
           onClick={copiar}
-          className="flex-1 rounded-lg bg-neutral-100 px-4 py-3 font-semibold text-neutral-950"
+          className="botao-principal flex-1 py-3 text-base"
         >
+          <Icone nome="link" className="h-5 w-5" />
           Copiar link
         </button>
         {podeCompartilhar && (
           <button
             type="button"
             onClick={compartilhar}
-            className="flex-1 rounded-lg border border-neutral-700 px-4 py-3 font-semibold"
+            className="botao-secundario flex-1"
           >
             Compartilhar
           </button>
         )}
       </div>
       {aviso && (
-        <p role="status" className="text-sm break-all text-neutral-300">
+        <p role="status" className="text-sm font-bold break-all text-verde">
           {aviso}
         </p>
       )}

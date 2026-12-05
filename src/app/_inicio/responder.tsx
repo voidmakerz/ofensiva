@@ -27,22 +27,22 @@ export function ResponderForca({ pedidoId, nome }: { pedidoId: string; nome: str
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
         placeholder={`Manda uma força para ${nome}`}
-        className="rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2"
+        className="campo text-base"
       />
       <div className="flex items-center justify-between">
-        <span className="text-xs text-neutral-400">
+        <span className="text-xs font-semibold text-apoio">
           {texto.length}/{MAX_RESPOSTA}
         </span>
         <button
           type="submit"
           disabled={enviando || texto.trim().length === 0}
-          className="rounded-full bg-neutral-100 px-4 py-1.5 text-sm font-medium text-neutral-950 disabled:opacity-50"
+          className="rounded-xl bg-brasa px-4 py-2 text-sm font-extrabold text-tinta disabled:opacity-50"
         >
-          {enviando ? "Enviando..." : "Enviar"}
+          {enviando ? "Enviando..." : "Enviar força"}
         </button>
       </div>
       {estado.erro && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="mensagem-erro">
           {estado.erro}
         </p>
       )}

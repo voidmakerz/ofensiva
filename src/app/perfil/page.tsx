@@ -1,7 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { SairDaConta } from "@/app/_inicio/sair";
 import { FormularioPerfil } from "@/components/FormularioPerfil";
 import { ConfirmarAcao } from "@/components/ConfirmarAcao";
+import { Icone, type NomeIcone } from "@/components/Icone";
+import { Cabecalho, Carregando, Tela } from "@/components/Tela";
 import { exigirAcesso } from "@/lib/grupo";
 import { modalidadeValida } from "@/lib/modalidades";
 import { urlFoto } from "@/lib/perfil";
@@ -16,7 +19,16 @@ import { CompartilharConvite } from "./convite";
 import { Notificacoes } from "./notificacoes";
 import { SecaoPausa } from "./pausa";
 
-const secao = "flex flex-col gap-4 rounded-xl border border-neutral-800 p-5";
+const secao = "cartao flex flex-col gap-4";
+
+function TituloSecao({ icone, children }: { icone: NomeIcone; children: React.ReactNode }) {
+  return (
+    <h2 className="flex items-center gap-2 font-titulo text-xl font-extrabold">
+      <Icone nome={icone} className="h-5 w-5 text-brasa" />
+      {children}
+    </h2>
+  );
+}
 
 async function Conteudo() {
   const { usuario, perfil, meuGrupo } = await exigirAcesso("/perfil");
@@ -27,7 +39,7 @@ async function Conteudo() {
   return (
     <>
       <section className={secao}>
-        <h2 className="text-xl font-semibold">Seu perfil</h2>
+        <TituloSecao icone="usuario">Seu perfil</TituloSecao>
         <FormularioPerfil
           userId={usuario.id}
           proximo="/perfil"
@@ -39,23 +51,26 @@ async function Conteudo() {
         />
       </section>
 
-      <section className={secao}>
-        <Link href="/rotina" className="font-medium underline">
-          Minha rotina
-        </Link>
-      </section>
+      <Link href="/rotina" className="cartao flex items-center gap-3 p-4">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-superficie-2 text-brasa">
+          <Icone nome="calendario" />
+        </span>
+        <span className="flex flex-1 flex-col">
+          <span className="font-extrabold">Minha rotina</span>
+          <span className="text-sm font-semibold text-apoio">Dias de treino e meta da semana</span>
+        </span>
+        <Icone nome="seta" className="h-5 w-5 text-apoio" />
+      </Link>
 
       <SecaoPausa userId={usuario.id} className={secao} />
 
       <section className={secao}>
-        <h2 className="text-xl font-semibold">Notificações</h2>
+        <TituloSecao icone="sino">Notificações</TituloSecao>
         <Notificacoes />
       </section>
 
       <section className={secao}>
-        <h2 className="text-xl font-semibold">
-          Convite para {meuGrupo.grupo.nome}
-        </h2>
+        <TituloSecao icone="grupo">Convide para {meuGrupo.grupo.nome}</TituloSecao>
         <CompartilharConvite
           codigo={meuGrupo.grupo.codigo_convite}
           codigoFormatado={formatarCodigoConvite(meuGrupo.grupo.codigo_convite)}
@@ -64,16 +79,16 @@ async function Conteudo() {
 
       {meuGrupo.souAdmin && (
         <section className={secao}>
-          <h2 className="text-xl font-semibold">Administração</h2>
+          <TituloSecao icone="escudo">Administração</TituloSecao>
           {outros.length === 0 ? (
-            <p className="text-sm text-neutral-400">
-              Você é a única pessoa no grupo por enquanto.
+            <p className="text-sm font-semibold text-apoio">
+              Você é a única pessoa no grupo por enquanto. Mande o convite acima!
             </p>
           ) : (
             <ul className="flex flex-col gap-4">
               {outros.map((m) => (
                 <li key={m.id} className="flex flex-col gap-2">
-                  <span className="font-medium">{m.perfil.nome}</span>
+                  <span className="font-extrabold">{m.perfil.nome}</span>
                   <div className="grid grid-cols-2 gap-2">
                     <ConfirmarAcao
                       rotulo="Tornar admin"
@@ -89,7 +104,6 @@ async function Conteudo() {
                       acao={removerMembro}
                       campos={{ userId: m.user_id }}
                       perigo
-                      className="rounded-lg border border-red-900 px-3 py-2 text-sm text-red-400"
                     />
                   </div>
                 </li>
@@ -101,18 +115,19 @@ async function Conteudo() {
             pergunta="Gerar um novo código? O código e o link atuais deixam de funcionar."
             rotuloConfirmar="Gerar novo código"
             acao={gerarNovoCodigo}
+            icone="link"
           />
         </section>
       )}
 
-      <section className={secao}>
+      <section className="flex flex-col gap-3 pt-2">
+        <SairDaConta />
         <ConfirmarAcao
           rotulo="Sair do grupo"
           pergunta="Tem certeza que quer sair do grupo?"
           rotuloConfirmar="Sair do grupo"
           acao={sairDoGrupo}
           perigo
-          className="w-full rounded-lg border border-red-900 px-4 py-3 text-red-400"
         />
       </section>
     </>
@@ -121,14 +136,11 @@ async function Conteudo() {
 
 export default function PaginaPerfil() {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-6 p-6">
-      <Link href="/" className="text-sm text-neutral-400 underline">
-        Voltar
-      </Link>
-      <h1 className="text-3xl font-semibold">Perfil e grupo</h1>
-      <Suspense fallback={<p className="text-neutral-400">Carregando...</p>}>
+    <Tela abas>
+      <Cabecalho titulo="Perfil e grupo" />
+      <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>
-    </main>
+    </Tela>
   );
 }

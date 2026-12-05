@@ -3,6 +3,8 @@ import Link from "next/link";
 import { exigirAcesso } from "@/lib/grupo";
 import { normalizarCodigoConvite } from "@/lib/validacao";
 import { BotaoEntrarNoConvite } from "@/app/grupo/formularios";
+import { Jab } from "@/components/Jab";
+import { Carregando, Tela } from "@/components/Tela";
 
 async function Convite({ params }: { params: Promise<{ codigo: string }> }) {
   const { codigo: bruto } = await params;
@@ -19,9 +21,12 @@ async function Convite({ params }: { params: Promise<{ codigo: string }> }) {
   if (!codigo) {
     return (
       <>
-        <h1 className="text-3xl font-semibold">Código inválido</h1>
-        <p className="text-neutral-400">Esse link de convite não parece correto.</p>
-        <Link href="/grupo" className="text-neutral-300 underline">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <Jab humor="preocupado" tamanho={140} decorativo />
+          <h1 className="titulo-pagina">Código inválido</h1>
+          <p className="font-semibold text-apoio">Esse link de convite não parece correto. Confira com quem te mandou.</p>
+        </div>
+        <Link href="/grupo" className="botao-secundario">
           Entrar com outro código
         </Link>
       </>
@@ -31,8 +36,12 @@ async function Convite({ params }: { params: Promise<{ codigo: string }> }) {
   if (meuGrupo) {
     return (
       <>
-        <h1 className="text-3xl font-semibold">Você já participa de um grupo</h1>
-        <Link href="/" className="text-neutral-300 underline">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <Jab humor="feliz" tamanho={140} decorativo />
+          <h1 className="titulo-pagina">Você já participa de um grupo</h1>
+          <p className="font-semibold text-apoio">Por enquanto dá para estar em um grupo só.</p>
+        </div>
+        <Link href="/" className="botao-principal">
           Ir para o início
         </Link>
       </>
@@ -41,8 +50,11 @@ async function Convite({ params }: { params: Promise<{ codigo: string }> }) {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold">Você foi convidado</h1>
-      <p className="text-neutral-400">Entre no grupo para treinar junto com seus amigos.</p>
+      <div className="flex flex-col items-center gap-3 text-center">
+        <Jab humor="comemorando" tamanho={150} decorativo />
+        <h1 className="titulo-pagina">Chamaram você pra luta!</h1>
+        <p className="font-semibold text-apoio">Entre no grupo para treinar junto e manter a ofensiva com seus amigos.</p>
+      </div>
       <BotaoEntrarNoConvite codigo={codigo} />
     </>
   );
@@ -50,10 +62,10 @@ async function Convite({ params }: { params: Promise<{ codigo: string }> }) {
 
 export default function PaginaConvite({ params }: { params: Promise<{ codigo: string }> }) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
-      <Suspense fallback={<p className="text-neutral-400">Carregando...</p>}>
+    <Tela centralizada>
+      <Suspense fallback={<Carregando />}>
         <Convite params={params} />
       </Suspense>
-    </main>
+    </Tela>
   );
 }

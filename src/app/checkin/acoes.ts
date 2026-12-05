@@ -40,5 +40,6 @@ export async function registrarCheckin(
   });
   if (error) return { erro: mensagemDeErro(error) };
 
-  redirect(await destinoAposAcao("/feed"));
+  // A tela do check-in, já feito, vira a comemoração (com o resumo da semana).
+  redirect(await destinoAposAcao("/checkin"));
 }

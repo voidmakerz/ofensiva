@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { FormularioPerfil } from "@/components/FormularioPerfil";
+import { FalaDoJab } from "@/components/Jab";
+import { Carregando, Tela } from "@/components/Tela";
 import { modalidadeValida } from "@/lib/modalidades";
 import { buscarMeuPerfil, urlFoto } from "@/lib/perfil";
 import { destinoObrigatorio } from "@/lib/roteamento";
@@ -42,12 +44,12 @@ export default function PaginaBoasVindas({
   searchParams: Promise<{ proximo?: string | string[] }>;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
-      <h1 className="text-3xl font-semibold">Bem-vindo</h1>
-      <p className="text-neutral-400">Conte como o grupo vai te ver.</p>
-      <Suspense fallback={<p className="text-neutral-400">Carregando...</p>}>
+    <Tela>
+      <h1 className="titulo-pagina">Boas-vindas!</h1>
+      <FalaDoJab humor="feliz">Prazer, eu sou o Jab! Conta pra mim como o grupo vai te ver.</FalaDoJab>
+      <Suspense fallback={<Carregando />}>
         <Perfil searchParams={searchParams} />
       </Suspense>
-    </main>
+    </Tela>
   );
 }

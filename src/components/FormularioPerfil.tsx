@@ -5,9 +5,7 @@ import { criarClienteNavegador } from "@/lib/supabase/cliente";
 import { comprimirImagem } from "@/lib/imagem/comprimir";
 import { MODALIDADES, type Modalidade } from "@/lib/modalidades";
 import { salvarPerfil, type EstadoPerfil } from "@/app/boas-vindas/acoes";
-
-const campo =
-  "w-full rounded-lg border border-neutral-700 bg-neutral-900 px-4 py-3 text-lg outline-none focus:border-neutral-400";
+import { Icone, ICONE_MODALIDADE } from "@/components/Icone";
 
 type Props = {
   userId: string;
@@ -78,7 +76,7 @@ export function FormularioPerfil({
       <input type="hidden" name="modalidade" value={modalidade ?? ""} />
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="nome" className="text-sm text-neutral-300">
+        <label htmlFor="nome" className="rotulo">
           Seu nome
         </label>
         <input
@@ -90,12 +88,12 @@ export function FormularioPerfil({
           value={nome}
           onChange={(e) => setNome(e.target.value)}
           required
-          className={campo}
+          className="campo"
         />
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm text-neutral-300">Modalidade</legend>
+        <legend className="rotulo mb-2">O que você mais treina?</legend>
         <div className="grid grid-cols-3 gap-2">
           {MODALIDADES.map((m) => (
             <button
@@ -103,26 +101,31 @@ export function FormularioPerfil({
               type="button"
               aria-pressed={modalidade === m.valor}
               onClick={() => setModalidade(m.valor)}
-              className={`rounded-lg border px-2 py-3 font-medium ${
-                modalidade === m.valor
-                  ? "border-neutral-100 bg-neutral-100 text-neutral-950"
-                  : "border-neutral-700 bg-neutral-900 text-neutral-200"
-              }`}
+              className="opcao"
             >
+              <Icone nome={ICONE_MODALIDADE[m.valor] ?? "estrela"} className="h-6 w-6" />
               {m.rotulo}
             </button>
           ))}
         </div>
       </fieldset>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="foto" className="text-sm text-neutral-300">
-          Foto (opcional)
-        </label>
-        {previa && (
+      <label
+        htmlFor="foto"
+        className="flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed border-borda-controle p-3 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-brasa"
+      >
+        {previa ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={previa} alt="Prévia da foto" className="h-24 w-24 rounded-full object-cover" />
+          <img src={previa} alt="Prévia da foto" className="h-16 w-16 rounded-full border-2 border-brasa object-cover" />
+        ) : (
+          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-superficie-2 text-apoio">
+            <Icone nome="camera" className="h-7 w-7" />
+          </span>
         )}
+        <span className="flex flex-col">
+          <span className="rotulo">{previa ? "Trocar foto" : "Escolher foto"}</span>
+          <span className="text-sm font-semibold text-apoio">Opcional. É assim que o grupo te vê.</span>
+        </span>
         <input
           id="foto"
           name="foto"
@@ -131,19 +134,19 @@ export function FormularioPerfil({
           onChange={(e) => {
             mostrarPrevia(e.target.files?.[0] ?? null);
           }}
-          className="text-sm text-neutral-300 file:mr-3 file:rounded-lg file:border-0 file:bg-neutral-800 file:px-4 file:py-2 file:text-neutral-100"
+          className="sr-only"
         />
-      </div>
+      </label>
 
       {estado.erro && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="mensagem-erro">
           {estado.erro}
         </p>
       )}
       <button
         type="submit"
         disabled={enviando || !modalidade}
-        className="w-full rounded-lg bg-neutral-100 px-4 py-3 font-semibold text-neutral-950 disabled:opacity-50"
+        className="botao-principal"
       >
         {enviando ? "Salvando..." : "Salvar"}
       </button>

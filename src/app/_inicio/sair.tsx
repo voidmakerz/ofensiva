@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { removerInscricaoPush } from "@/app/perfil/acoes";
+import { Icone } from "@/components/Icone";
 import { inscricaoExistente } from "@/lib/push-cliente";
 
 // Antes de sair, desliga as notificações deste aparelho: num celular compartilhado,
@@ -30,7 +31,8 @@ export function SairDaConta() {
 
   return (
     <form action="/sair" method="POST" onSubmit={sair}>
-      <button type="submit" disabled={saindo} className="text-sm text-neutral-400 underline disabled:opacity-60">
+      <button type="submit" disabled={saindo} className="botao-secundario text-apoio">
+        <Icone nome="sair" className="h-5 w-5" />
         {saindo ? "Saindo..." : "Sair da conta"}
       </button>
     </form>

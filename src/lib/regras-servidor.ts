@@ -17,6 +17,7 @@ export type Painel = {
   inicioDaContagem: DataISO | null; // 1º dia que conta nesta semana (null: semana não conta)
   feitosNaSemana: DataISO[]; // dias com check-in nesta semana
   treinouHoje: boolean;
+  diaDeRotina: boolean; // hoje é um dia marcado na rotina e a semana já conta
   individual: EstadoOfensiva;
   grupo: EstadoGrupo;
   recomendacao: Recomendacao;
@@ -155,9 +156,11 @@ export const carregarPainel = cache(async (): Promise<Painel | null> => {
   const inicioDaContagem = metaDaSemana(minhasRotinas, semana)?.inicio ?? null;
   // Um check-in anulado continua ocupando o dia: não dá para fazer outro.
   const treinouHoje = meusCheckins.some((c) => c.data_local === hoje);
+  const diaDeRotina =
+    inicioDaContagem !== null && hoje >= inicioDaContagem && diasRotina.includes(diaDaSemana(hoje));
   const recomendacao = recomendacaoDoDia({
     hoje,
-    diaDeRotina: inicioDaContagem !== null && hoje >= inicioDaContagem && diasRotina.includes(diaDaSemana(hoje)),
+    diaDeRotina,
     treinouHoje,
     metaCumprida: individual.atual?.cumprida ?? false,
     semanaPausada: individual.atual?.pausada ?? false,
@@ -170,6 +173,7 @@ export const carregarPainel = cache(async (): Promise<Painel | null> => {
     inicioDaContagem,
     feitosNaSemana: meusDias.filter((d) => segundaDa(d) === semana).sort(),
     treinouHoje,
+    diaDeRotina,
     individual,
     grupo,
     recomendacao,

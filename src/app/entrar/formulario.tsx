@@ -5,11 +5,9 @@ import { useFormStatus } from "react-dom";
 import type { EstadoEntrar } from "@/lib/entrar";
 import { acaoEntrar } from "./acoes";
 
-const campo =
-  "w-full rounded-lg border border-neutral-700 bg-neutral-900 px-4 py-3 text-lg outline-none focus:border-neutral-400";
-const botao =
-  "w-full rounded-lg bg-neutral-100 px-4 py-3 font-semibold text-neutral-950 disabled:opacity-50";
-const link = "w-full text-sm text-neutral-400 underline disabled:opacity-50";
+const campo = "campo";
+const botao = "botao-principal";
+const link = "botao-texto w-full";
 
 // Botão de envio que mostra o rótulo de espera só no formulário que está sendo enviado.
 function BotaoEnviar({
@@ -35,12 +33,12 @@ function Mensagens({ estado }: { estado: EstadoEntrar }) {
   return (
     <>
       {estado.erro && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="mensagem-erro">
           {estado.erro}
         </p>
       )}
       {estado.aviso && (
-        <p role="status" className="text-sm text-green-400">
+        <p role="status" className="text-sm font-bold text-verde">
           {estado.aviso}
         </p>
       )}
@@ -63,7 +61,7 @@ export function Formulario({
     return (
       <form action={agir} className="flex flex-col gap-4">
         <input type="hidden" name="intencao" value="enviar" />
-        <label htmlFor="email" className="text-sm text-neutral-300">
+        <label htmlFor="email" className="rotulo">
           Seu e-mail
         </label>
         <input
@@ -89,14 +87,14 @@ export function Formulario({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-neutral-300">
-        Enviamos um código para seu e-mail{" "}
-        <strong className="text-neutral-100">{estado.email}</strong>.
+      <p className="cartao p-4 font-semibold text-apoio">
+        Enviamos um código para <strong className="text-texto">{estado.email}</strong>. Confira também a caixa de
+        spam.
       </p>
       <form action={agir} className="flex flex-col gap-4">
         <input type="hidden" name="intencao" value="confirmar" />
         <input type="hidden" name="proximo" value={proximo} />
-        <label htmlFor="codigo" className="text-sm text-neutral-300">
+        <label htmlFor="codigo" className="rotulo">
           Código
         </label>
         <input
@@ -109,7 +107,7 @@ export function Formulario({
           maxLength={11}
           required
           autoFocus
-          className={`${campo} tracking-widest`}
+          className={`${campo} text-center text-2xl tracking-[0.3em]`}
         />
         <Mensagens estado={estado} />
         <BotaoEnviar

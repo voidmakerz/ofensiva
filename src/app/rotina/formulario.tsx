@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Icone } from "@/components/Icone";
 import { plural } from "@/lib/plural";
 import { DIAS_SEMANA, validarDias } from "@/lib/rotina";
 import { salvarRotina, type EstadoRotina } from "./acoes";
@@ -32,7 +33,7 @@ export function FormularioRotina({
       ))}
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm text-neutral-300">Dias de treino</legend>
+        <legend className="rotulo mb-2">Dias de treino</legend>
         <div className="grid grid-cols-4 gap-2">
           {DIAS_SEMANA.map((d) => (
             <button
@@ -40,11 +41,7 @@ export function FormularioRotina({
               type="button"
               aria-pressed={dias.includes(d.valor)}
               onClick={() => alternar(d.valor)}
-              className={`rounded-lg border px-2 py-3 font-medium ${
-                dias.includes(d.valor)
-                  ? "border-neutral-100 bg-neutral-100 text-neutral-950"
-                  : "border-neutral-700 bg-neutral-900 text-neutral-200"
-              }`}
+              className="opcao"
             >
               {d.curto}
             </button>
@@ -52,20 +49,23 @@ export function FormularioRotina({
         </div>
       </fieldset>
 
-      <p className="text-lg font-medium">Meta semanal: {plural(dias.length, "dia", "dias")}</p>
-      <p className="text-sm text-neutral-400">
+      <p className="flex items-center gap-2 rounded-2xl bg-superficie-2 px-4 py-3 text-lg font-extrabold">
+        <Icone nome="chama" className="h-5 w-5 text-brasa" />
+        Meta semanal: {plural(dias.length, "treino", "treinos")}
+      </p>
+      <p className="text-sm font-semibold text-apoio">
         Fim de semana é opcional: marque só se pretende treinar.
       </p>
 
       {estado.erro && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="mensagem-erro">
           {estado.erro}
         </p>
       )}
       <button
         type="submit"
         disabled={enviando || !validarDias(dias)}
-        className="w-full rounded-lg bg-neutral-100 px-4 py-3 font-semibold text-neutral-950 disabled:opacity-50"
+        className="botao-principal"
       >
         {enviando ? "Salvando..." : "Salvar"}
       </button>

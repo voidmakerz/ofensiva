@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Icone } from "@/components/Icone";
 import { criarRecompensa, type EstadoAcao } from "./acoes";
 
 export function NovaRecompensa() {
@@ -18,9 +19,10 @@ export function NovaRecompensa() {
   }, { erro: null });
 
   return (
-    <form action={enviar} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 text-sm">
-        Recompensa
+    <form action={enviar} className="flex flex-col gap-3 rounded-2xl border-2 border-dashed border-borda p-3.5">
+      <p className="font-extrabold">Nova recompensa</p>
+      <label className="flex flex-col gap-1.5">
+        <span className="rotulo">O que você vai se dar?</span>
         <input
           name="descricao"
           required
@@ -28,11 +30,11 @@ export function NovaRecompensa() {
           value={descricao}
           onChange={(e) => setDescricao(e.target.value)}
           placeholder="Ex.: tênis novo"
-          className="rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-base"
+          className="campo"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm">
-        Ofensiva de quantas semanas?
+      <label className="flex items-center gap-3">
+        <span className="rotulo flex-1">Quando a ofensiva chegar a quantas semanas?</span>
         <input
           name="semanas"
           type="number"
@@ -42,18 +44,15 @@ export function NovaRecompensa() {
           inputMode="numeric"
           value={semanas}
           onChange={(e) => setSemanas(e.target.value)}
-          className="w-24 rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-base"
+          className="campo w-24 text-center"
         />
       </label>
-      <button
-        type="submit"
-        disabled={enviando}
-        className="rounded-lg bg-neutral-100 px-4 py-2 font-medium text-neutral-950 disabled:opacity-50"
-      >
+      <button type="submit" disabled={enviando} className="botao-principal">
+        <Icone nome="presente" className="h-5 w-5" />
         {enviando ? "Salvando..." : "Cadastrar recompensa"}
       </button>
       {estado.erro && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="mensagem-erro">
           {estado.erro}
         </p>
       )}

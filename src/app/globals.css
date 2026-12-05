@@ -1,10 +1,80 @@
 @import "tailwindcss";
 
+/* Identidade visual: escuro e quente, com laranja-brasa na ação principal,
+   verde para treino feito e azul para escudos (protótipo em docs/prototipo/visual.html). */
+@theme {
+  --color-fundo: #15110e;
+  --color-superficie: #211b17;
+  --color-superficie-2: #2c241f;
+  --color-borda: #3a302a;
+  /* Borda de campos e opções: precisa de contraste 3:1 para se ver que é clicável. */
+  --color-borda-controle: #8a7a6c;
+  --color-texto: #f6eee6;
+  --color-apoio: #b9aa9c;
+  --color-brasa: #ff6a2b;
+  --color-brasa-escura: #c9461a;
+  --color-tinta: #1f0f06;
+  --color-verde: #43d17a;
+  --color-azul: #5aa9ff;
+  --color-amarelo: #ffc84a;
+  --color-perigo: #ff7b72;
+}
+
+@theme inline {
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+  --font-titulo: var(--font-baloo), system-ui, sans-serif;
+}
+
 :root {
   color-scheme: dark;
 }
 
-/* Comemoração da meta da semana: entra com um leve "pulo". */
+:focus-visible {
+  outline: 3px solid var(--color-brasa);
+  outline-offset: 2px;
+}
+
+@utility titulo-pagina {
+  @apply font-titulo text-[28px] leading-tight font-extrabold;
+}
+
+@utility cartao {
+  @apply rounded-3xl border border-borda bg-superficie p-5;
+}
+
+@utility campo {
+  @apply w-full rounded-2xl border-2 border-borda-controle bg-superficie px-4 py-3 text-lg font-semibold text-texto outline-none placeholder:text-apoio focus:border-brasa;
+}
+
+@utility rotulo {
+  @apply text-[15px] font-extrabold text-texto;
+}
+
+@utility botao-principal {
+  @apply flex w-full items-center justify-center gap-2 rounded-2xl bg-brasa px-4 py-4 text-lg font-extrabold text-tinta shadow-[0_4px_0_var(--color-brasa-escura)] transition active:translate-y-[2px] active:shadow-[0_2px_0_var(--color-brasa-escura)] disabled:translate-y-0 disabled:opacity-50 disabled:shadow-none;
+}
+
+@utility botao-secundario {
+  @apply flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-borda px-4 py-3 font-extrabold text-texto transition hover:border-apoio disabled:opacity-50;
+}
+
+@utility botao-perigo {
+  @apply flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-perigo/40 px-4 py-3 font-extrabold text-perigo transition hover:border-perigo disabled:opacity-50;
+}
+
+@utility botao-texto {
+  @apply text-sm font-bold text-apoio underline underline-offset-4 disabled:opacity-50;
+}
+
+@utility opcao {
+  @apply flex flex-col items-center justify-center gap-1 rounded-2xl border-2 border-borda-controle bg-superficie px-2 py-3 font-extrabold text-texto transition aria-pressed:border-brasa aria-pressed:bg-[#2f1a10] aria-pressed:text-[#ffd9c7];
+}
+
+@utility mensagem-erro {
+  @apply text-sm font-bold text-perigo;
+}
+
+/* Entrada com um leve "pulo" (meta cumprida, recompensa liberada). */
 @keyframes comemorar {
   0% {
     transform: scale(0.9);
@@ -23,8 +93,49 @@
   animation: comemorar 600ms ease-out both;
 }
 
+/* O Jab pulando de alegria. */
+@keyframes pular {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-14px) scale(1.03, 0.97);
+  }
+}
+
+.pular {
+  /* Poucas repetições: animação que não para incomoda (WCAG 2.2.2). */
+  animation: pular 1.4s ease-in-out 3;
+  transform-origin: bottom center;
+}
+
+/* Confete da comemoração do check-in. */
+@keyframes cair {
+  from {
+    transform: translateY(-20px) rotate(0deg);
+  }
+  to {
+    transform: translateY(110vh) rotate(540deg);
+  }
+}
+
+.confete {
+  position: absolute;
+  top: -20px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation: cair linear 2 both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .comemorar {
+  .comemorar,
+  .pular {
     animation: none;
+  }
+
+  .confete {
+    display: none;
   }
 }

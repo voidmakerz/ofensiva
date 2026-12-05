@@ -33,7 +33,7 @@ export function Reacoes({
   // Nos meus check-ins: só os totais, sem ação.
   if (meu) {
     return (
-      <ul className="flex flex-wrap gap-2 text-sm text-neutral-300">
+      <ul className="flex flex-wrap gap-2 text-sm font-bold text-apoio">
         {confirmado
           .filter((r) => r.total > 0)
           .map((r) => (
@@ -82,10 +82,8 @@ export function Reacoes({
             aria-pressed={r.minha}
             aria-label={rotuloReacao(r.emoji, r.total)}
             onClick={() => reagir(r.emoji)}
-            className={`rounded-full border px-3 py-1 text-sm ${
-              r.minha
-                ? "border-neutral-100 bg-neutral-100 text-neutral-950"
-                : "border-neutral-700 text-neutral-200"
+            className={`rounded-full border-2 px-3 py-1 text-sm font-extrabold transition active:scale-95 ${
+              r.minha ? "border-brasa bg-brasa/15 text-[#ffd9c7]" : "border-borda text-texto"
             }`}
           >
             {r.emoji} {r.total}
@@ -93,7 +91,7 @@ export function Reacoes({
         ))}
       </div>
       {erro && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="mensagem-erro">
           {erro}
         </p>
       )}

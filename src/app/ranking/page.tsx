@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import { Icone } from "@/components/Icone";
+import { Cabecalho, Carregando, Tela } from "@/components/Tela";
 import { exigirAcesso } from "@/lib/grupo";
 import { carregarRanking } from "@/lib/regras-servidor";
 
@@ -7,58 +8,74 @@ const formatoMes = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "nume
 
 function nomeDoMes(mes: string): string {
   const [a, m] = mes.split("-").map(Number);
-  return formatoMes.format(new Date(Date.UTC(a, m - 1, 1)));
+  const texto = formatoMes.format(new Date(Date.UTC(a, m - 1, 1)));
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
+
+// Ouro, prata e bronze para o pódio.
+const PODIO = ["#ffc84a", "#c9d1d9", "#e09a5b"];
 
 async function Conteudo() {
   await exigirAcesso("/ranking");
   const ranking = await carregarRanking();
   // Sem redirect() aqui (ver src/app/page.tsx).
-  if (!ranking) return <p className="text-neutral-400">Não foi possível carregar. Recarregue a página.</p>;
+  if (!ranking) return <p className="text-apoio">Não foi possível carregar. Recarregue a página.</p>;
 
   return (
     <>
-      <p className="text-sm text-neutral-400">
-        Pontos de {nomeDoMes(ranking.mes)}: cada semana fechada vale até 100 (a meta cumprida). Treinar além da
-        meta não dá ponto extra e semana pausada vale 0.
-        {ranking.passadaProvisoria && " Os pontos da semana passada ainda podem mudar até terça."}
-      </p>
-      <ol className="flex flex-col gap-2">
-        {ranking.linhas.map((l) => (
-          <li
-            key={l.id}
-            className={`flex items-center gap-3 rounded-lg border px-4 py-3 ${
-              l.eu ? "border-neutral-400" : "border-neutral-800"
-            }`}
-          >
-            <span className="w-6 text-right text-neutral-400">{l.posicao}º</span>
-            <span className="flex-1 font-medium">
-              {l.nome}
-              {l.eu && <span className="text-neutral-400"> (você)</span>}
-            </span>
-            <span className="flex flex-col items-end">
-              <span className="text-lg font-semibold">{l.mes} pts</span>
-              <span className="text-xs text-neutral-400">
-                {l.semana === null ? "semana atual não conta" : `semana atual: ${l.semana} (parcial)`}
+      <p className="-mt-3 font-bold text-apoio">{nomeDoMes(ranking.mes)}</p>
+      <ol className="flex flex-col gap-2.5">
+        {ranking.linhas.map((l) => {
+          const cor = PODIO[l.posicao - 1];
+          return (
+            <li
+              key={l.id}
+              className={`flex items-center gap-3 rounded-2xl border-2 bg-superficie px-4 py-3 ${
+                l.eu ? "border-brasa" : "border-borda"
+              }`}
+            >
+              <span
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full font-titulo text-lg font-extrabold"
+                style={cor ? { background: cor, color: "#1f0f06" } : undefined}
+              >
+                {l.posicao}º
               </span>
-            </span>
-          </li>
-        ))}
+              <span className="flex-1 font-extrabold">
+                {l.nome}
+                {l.eu && <span className="font-bold text-brasa"> (você)</span>}
+              </span>
+              <span className="flex flex-col items-end">
+                <span className="font-titulo text-xl leading-none font-extrabold">{l.mes} pts</span>
+                <span className="text-xs font-semibold text-apoio">
+                  {l.semana === null ? "semana atual não conta" : `+${l.semana} nesta semana (parcial)`}
+                </span>
+              </span>
+            </li>
+          );
+        })}
       </ol>
+      <section className="flex gap-3 rounded-3xl border border-borda bg-superficie p-4">
+        <Icone nome="trofeu" className="mt-0.5 h-6 w-6 shrink-0 text-amarelo" />
+        <div className="flex flex-col gap-1 text-sm font-semibold text-apoio">
+          <h2 className="font-extrabold text-texto">Como os pontos funcionam</h2>
+          <p>
+            Cada semana fechada vale até 100 pontos, que é a meta cumprida. Treinar além da meta não dá ponto extra e
+            semana pausada vale 0.
+          </p>
+          {ranking.passadaProvisoria && <p>Os pontos da semana passada ainda podem mudar até terça.</p>}
+        </div>
+      </section>
     </>
   );
 }
 
 export default function PaginaRanking() {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-6 p-6">
-      <h1 className="text-3xl font-semibold">Ranking do mês</h1>
-      <Suspense fallback={<p className="text-neutral-400">Carregando...</p>}>
+    <Tela abas>
+      <Cabecalho titulo="Ranking do mês" />
+      <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>
-      <Link href="/" className="text-sm text-neutral-300 underline">
-        Voltar
-      </Link>
-    </main>
+    </Tela>
   );
 }

@@ -4,6 +4,8 @@ import { dataLocalSP, formatarDia } from "@/lib/datas";
 import { descreverDias } from "@/lib/rotina";
 import { buscarMinhaRotina } from "@/lib/rotina-servidor";
 import { caminhoSeguro } from "@/lib/validacao";
+import { FalaDoJab } from "@/components/Jab";
+import { Cabecalho, Carregando, Tela } from "@/components/Tela";
 import { FormularioRotina } from "./formulario";
 
 async function Conteudo({
@@ -20,9 +22,9 @@ async function Conteudo({
   return (
     <>
       {vigente && (
-        <div className="flex flex-col gap-1">
-          <p>Sua rotina: {descreverDias(vigente.dias)}</p>
-          <p className="text-sm text-neutral-400">
+        <div className="cartao flex flex-col gap-1 p-4">
+          <p className="font-extrabold">Sua rotina: {descreverDias(vigente.dias)}</p>
+          <p className="text-sm font-semibold text-apoio">
             {vigente.vale_a_partir_de === dataLocalSP(new Date())
               ? "Correções feitas hoje valem na hora"
               : "Mudanças valem a partir da próxima segunda"}
@@ -30,7 +32,7 @@ async function Conteudo({
         </div>
       )}
       {pendente && (
-        <p className="text-sm text-neutral-300">
+        <p className="rounded-2xl bg-azul/10 px-4 py-3 text-sm font-bold text-azul">
           A partir de {formatarDia(pendente.vale_a_partir_de)}: {descreverDias(pendente.dias)}
         </p>
       )}
@@ -45,11 +47,15 @@ export default function PaginaRotina({
   searchParams: Promise<{ proximo?: string | string[] }>;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
-      <h1 className="text-3xl font-semibold">Sua rotina de treino</h1>
-      <Suspense fallback={<p className="text-neutral-400">Carregando...</p>}>
+    <Tela>
+      <Cabecalho titulo="Sua rotina de treino" voltar="/perfil" />
+      <FalaDoJab humor="guarda">
+        Marque os dias em que você pretende treinar. A quantidade de dias vira sua meta da semana, e qualquer dia
+        conta.
+      </FalaDoJab>
+      <Suspense fallback={<Carregando />}>
         <Conteudo searchParams={searchParams} />
       </Suspense>
-    </main>
+    </Tela>
   );
 }

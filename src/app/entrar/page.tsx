@@ -5,6 +5,8 @@ import { COOKIE_EMAIL_PENDENTE, estadoInicialEntrar } from "@/lib/entrar";
 import { destinoAposAcao } from "@/lib/grupo";
 import { usuarioAtual } from "@/lib/supabase/servidor";
 import { caminhoSeguro } from "@/lib/validacao";
+import { Jab } from "@/components/Jab";
+import { Carregando, Tela } from "@/components/Tela";
 import { Formulario } from "./formulario";
 
 async function FormularioComDestino({
@@ -29,14 +31,15 @@ export default function PaginaEntrar({
   searchParams: Promise<{ proximo?: string | string[] }>;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
-      <h1 className="text-3xl font-semibold">Entrar</h1>
-      <p className="text-neutral-400">
-        Digite seu e-mail e enviaremos um código para você entrar.
-      </p>
-      <Suspense fallback={<p className="text-neutral-400">Carregando...</p>}>
+    <Tela centralizada>
+      <div className="flex flex-col items-center gap-3 text-center">
+        <Jab humor="guarda" tamanho={130} decorativo />
+        <h1 className="titulo-pagina">Bora pra Ofensiva!</h1>
+        <p className="font-semibold text-apoio">Digite seu e-mail e a gente manda um código para você entrar. Sem senha.</p>
+      </div>
+      <Suspense fallback={<Carregando />}>
         <FormularioComDestino searchParams={searchParams} />
       </Suspense>
-    </main>
+    </Tela>
   );
 }

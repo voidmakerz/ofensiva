@@ -1,5 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { Icone, ICONE_MODALIDADE } from "@/components/Icone";
+import { Jab } from "@/components/Jab";
+import { Cabecalho, Carregando, Tela } from "@/components/Tela";
 import { exigirAcesso } from "@/lib/grupo";
 import { buscarFeed, TAMANHO_PAGINA } from "@/lib/feed";
 import { formatarMomento } from "@/lib/datas";
@@ -19,9 +22,12 @@ async function Conteudo({
 
   if (itens.length === 0) {
     return (
-      <div className="flex flex-col gap-3">
-        <p className="text-neutral-300">Nenhum check-in ainda. Que tal ser o primeiro?</p>
-        <Link href="/checkin" className="text-neutral-100 underline">
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+        <Jab humor="preocupado" tamanho={170} decorativo />
+        <h2 className="font-titulo text-[26px] leading-tight font-extrabold">Ninguém postou ainda</h2>
+        <p className="font-semibold text-apoio">Que tal ser o primeiro? Seu check-in aparece aqui pro grupo todo.</p>
+        <Link href="/checkin" className="botao-principal">
+          <Icone nome="camera" />
           Fazer check-in
         </Link>
       </div>
@@ -32,61 +38,58 @@ async function Conteudo({
 
   return (
     <>
-      <ul className="flex flex-col gap-6">
+      <ul className="flex flex-col gap-4">
         {itens.map((c) => (
-          <li key={c.id} className="flex flex-col gap-3 rounded-lg border border-neutral-800 p-4">
+          <li key={c.id} className="cartao flex flex-col gap-3 p-4">
             <div className="flex items-center gap-3">
               {c.autor?.fotoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={c.autor.fotoUrl} alt="" className="h-10 w-10 rounded-full object-cover" />
+                <img src={c.autor.fotoUrl} alt="" className="h-11 w-11 rounded-full border-2 border-brasa object-cover" />
               ) : (
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-800 font-semibold">
+                <span className="grid h-11 w-11 place-items-center rounded-full border-2 border-brasa bg-superficie-2 font-extrabold">
                   {(c.autor?.nome ?? "?").slice(0, 1).toUpperCase()}
                 </span>
               )}
-              <div className="flex flex-col">
-                <span className="font-medium">{c.autor?.nome ?? "Ex-membro"}</span>
-                <span className="text-xs text-neutral-400">
-                  {formatarMomento(c.criado_em, agora)}
-                </span>
+              <div className="flex flex-1 flex-col">
+                <span className="font-extrabold">{c.autor?.nome ?? "Ex-membro"}</span>
+                <span className="text-xs font-semibold text-apoio">{formatarMomento(c.criado_em, agora)}</span>
               </div>
+              <span className="flex items-center gap-1 rounded-full bg-superficie-2 px-2.5 py-1 text-xs font-extrabold">
+                <Icone nome={ICONE_MODALIDADE[c.modalidade] ?? "estrela"} className="h-4 w-4 text-brasa" />
+                {MODALIDADES.find((m) => m.valor === c.modalidade)?.rotulo ?? c.modalidade}
+              </span>
             </div>
-            <p className="flex items-center gap-2 text-sm text-neutral-300">
-              {MODALIDADES.find((m) => m.valor === c.modalidade)?.rotulo ?? c.modalidade}
-              {c.minimo && (
-                <span className="rounded-full bg-neutral-800 px-2 py-0.5 text-xs">
-                  Treino mínimo
-                </span>
-              )}
-              {!c.vale && (
-                <span className="rounded-full bg-red-950 px-2 py-0.5 text-xs text-red-200">Não vale</span>
-              )}
-            </p>
+            {(c.minimo || !c.vale) && (
+              <p className="flex flex-wrap gap-2">
+                {c.minimo && (
+                  <span className="rounded-full bg-amarelo/15 px-2.5 py-0.5 text-xs font-extrabold text-amarelo">
+                    Treino mínimo
+                  </span>
+                )}
+                {!c.vale && (
+                  <span className="rounded-full bg-perigo/15 px-2.5 py-0.5 text-xs font-extrabold text-perigo">
+                    Não vale (contestado)
+                  </span>
+                )}
+              </p>
+            )}
             {c.fotoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={c.fotoUrl}
-                alt="Foto do check-in"
-                loading="lazy"
-                className="w-full rounded-lg object-cover"
-              />
+              <img src={c.fotoUrl} alt="Foto do check-in" loading="lazy" className="w-full rounded-2xl object-cover" />
             ) : (
-              <div className="flex aspect-square w-full items-center justify-center rounded-lg bg-neutral-900 text-sm text-neutral-500">
+              <div className="flex aspect-square w-full items-center justify-center rounded-2xl bg-superficie-2 text-sm font-semibold text-apoio">
                 Foto indisponível
               </div>
             )}
-            {c.comentario && <p>{c.comentario}</p>}
+            {c.comentario && <p className="font-semibold">{c.comentario}</p>}
             <Reacoes checkinId={c.id} reacoes={c.reacoes} meu={c.meu} />
             <Contestar checkinId={c.id} contestei={c.contestei} pode={c.podeContestar} />
           </li>
         ))}
       </ul>
       {itens.length === TAMANHO_PAGINA && (
-        <Link
-          href={`/feed?antes=${encodeURIComponent(ultimo.criado_em)}`}
-          className="text-center text-neutral-300 underline"
-        >
-          Ver mais
+        <Link href={`/feed?antes=${encodeURIComponent(ultimo.criado_em)}`} className="botao-secundario">
+          Ver mais antigos
         </Link>
       )}
     </>
@@ -99,14 +102,11 @@ export default function PaginaFeed({
   searchParams: Promise<{ antes?: string | string[] }>;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-6 p-6">
-      <h1 className="text-3xl font-semibold">Feed do grupo</h1>
-      <Suspense fallback={<p className="text-neutral-400">Carregando...</p>}>
+    <Tela abas>
+      <Cabecalho titulo="Feed do grupo" />
+      <Suspense fallback={<Carregando />}>
         <Conteudo searchParams={searchParams} />
       </Suspense>
-      <Link href="/" className="text-sm text-neutral-300 underline">
-        Voltar
-      </Link>
-    </main>
+    </Tela>
   );
 }
