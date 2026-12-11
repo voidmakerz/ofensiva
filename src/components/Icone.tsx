@@ -65,6 +65,20 @@ const desenhos = {
     </>
   ),
   estrela: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
+  lapis: <path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3" />,
+  fechar: <path d="M6 6l12 12M18 6L6 18" />,
+  celular: (
+    <>
+      <rect x="7" y="3" width="10" height="18" rx="2.5" />
+      <path d="M11 18h2" />
+    </>
+  ),
+  lixeira: (
+    <>
+      <path d="M4 7h16M10 4h4M6 7l1 13h10l1-13" />
+      <path d="M10 11v6M14 11v6" />
+    </>
+  ),
   calendario: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="3" />

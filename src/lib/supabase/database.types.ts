@@ -63,6 +63,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"dias_sem_novo_checkin": {
+                  Row: {
+                    "criado_em": string,"data_local": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"data_local": string,"user_id": string
+                  }
+                  Update: {
+                    "criado_em"?: string,"data_local"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"group_members": {
                   Row: {
                     "entrou_em": string,"group_id": string,"id": string,"papel": string,"saiu_em": string | null,"user_id": string
@@ -85,14 +99,14 @@ isOneToOne: false
                   ]
                 },"groups": {
                   Row: {
-                    "codigo_convite": string,"criado_em": string,"criado_por": string,"id": string,"nome": string
+                    "codigo_convite": string,"criado_em": string,"criado_por": string | null,"id": string,"nome": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "codigo_convite": string,"criado_em"?: string,"criado_por": string,"id"?: string,"nome": string
+                    "codigo_convite": string,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"nome": string
                   }
                   Update: {
-                    "codigo_convite"?: string,"criado_em"?: string,"criado_por"?: string,"id"?: string,"nome"?: string
+                    "codigo_convite"?: string,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"nome"?: string
                   }
                   Relationships: [
                     
@@ -250,6 +264,9 @@ isOneToOne: false
             "alternar_reacao":
 { Args: { "p_checkin_id": string,"p_emoji": string }; Returns: boolean
                            },
+"apagar_checkin":
+{ Args: { "p_checkin_id": string }; Returns: string
+                           },
 "apagar_recompensa":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -263,7 +280,7 @@ isOneToOne: false
 { Args: { "p_nome": string }; Returns: {
               "codigo_convite": string,
 "criado_em": string,
-"criado_por": string,
+"criado_por": string | null,
 "id": string,
 "nome": string
             }
@@ -309,6 +326,27 @@ isOneToOne: false
 "dias_em_ordem":
 { Args: { "p_dias": (number)[] }; Returns: boolean
                            },
+"editar_checkin":
+{ Args: { "p_checkin_id": string,"p_comentario": string,"p_minimo": boolean,"p_modalidade": string }; Returns: {
+              "anulado": boolean,
+"base_contestacao": number,
+"comentario": string | null,
+"contestacoes": number,
+"criado_em": string,
+"data_local": string,
+"foto_path": string,
+"group_id": string,
+"id": string,
+"minimo": boolean,
+"modalidade": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "checkins"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "endpoint_push_valido":
 { Args: { "p_endpoint": string }; Returns: boolean
                            },
@@ -316,7 +354,7 @@ isOneToOne: false
 { Args: { "p_codigo": string }; Returns: {
               "codigo_convite": string,
 "criado_em": string,
-"criado_por": string,
+"criado_por": string | null,
 "id": string,
 "nome": string
             }
@@ -390,11 +428,19 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"preparar_exclusao_conta":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "bucket": string,"caminho": string
+            }[]
+                           },
 "remover_inscricao_push":
 { Args: { "p_endpoint": string }; Returns: undefined
                            },
 "remover_membro":
 { Args: { "p_user_id": string }; Returns: undefined
+                           },
+"renomear_grupo":
+{ Args: { "p_nome": string }; Returns: string
                            },
 "responder_forca":
 { Args: { "p_pedido_id": string,"p_texto": string }; Returns: {

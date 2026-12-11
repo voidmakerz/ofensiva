@@ -10,12 +10,14 @@ import { modalidadeValida } from "@/lib/modalidades";
 import { urlFoto } from "@/lib/perfil";
 import { formatarCodigoConvite } from "@/lib/validacao";
 import {
+  excluirConta,
   gerarNovoCodigo,
   removerMembro,
   sairDoGrupo,
   transferirAdmin,
 } from "./acoes";
 import { CompartilharConvite } from "./convite";
+import { NomeDoGrupo } from "./nome-grupo";
 import { Notificacoes } from "./notificacoes";
 import { SecaoPausa } from "./pausa";
 
@@ -80,6 +82,7 @@ async function Conteudo() {
       {meuGrupo.souAdmin && (
         <section className={secao}>
           <TituloSecao icone="escudo">Administração</TituloSecao>
+          <NomeDoGrupo nomeAtual={meuGrupo.grupo.nome} />
           {outros.length === 0 ? (
             <p className="text-sm font-semibold text-apoio">
               Você é a única pessoa no grupo por enquanto. Mande o convite acima!
@@ -129,6 +132,20 @@ async function Conteudo() {
           acao={sairDoGrupo}
           perigo
         />
+        {meuGrupo.souAdmin && outros.length > 0 ? (
+          <p className="text-center text-xs font-semibold text-apoio">
+            Para excluir sua conta, passe antes o cargo de admin para outra pessoa do grupo.
+          </p>
+        ) : (
+          <ConfirmarAcao
+            rotulo="Excluir minha conta"
+            pergunta="Excluir sua conta para sempre? Seu perfil, seus check-ins com as fotos, reações e recompensas são apagados e não dá para recuperar. O grupo continua para os outros."
+            rotuloConfirmar="Excluir para sempre"
+            acao={excluirConta}
+            className="botao-texto py-2 text-sm text-perigo"
+            perigo
+          />
+        )}
       </section>
     </>
   );

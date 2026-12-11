@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { Icone } from "@/components/Icone";
 import { Cabecalho, Carregando, Tela } from "@/components/Tela";
 import { exigirAcesso } from "@/lib/grupo";
@@ -40,10 +41,10 @@ async function Conteudo() {
               >
                 {l.posicao}º
               </span>
-              <span className="flex-1 font-extrabold">
+              <Link href={`/membro/${l.id}`} className="flex-1 font-extrabold underline decoration-apoio/50 underline-offset-4">
                 {l.nome}
                 {l.eu && <span className="font-bold text-brasa"> (você)</span>}
-              </span>
+              </Link>
               <span className="flex flex-col items-end">
                 <span className="font-titulo text-xl leading-none font-extrabold">{l.mes} pts</span>
                 <span className="text-xs font-semibold text-apoio">

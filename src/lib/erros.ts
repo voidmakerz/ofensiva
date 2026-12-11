@@ -18,6 +18,7 @@ const MENSAGENS: Record<string, string> = {
   modalidade_invalida: "Escolha uma modalidade.",
   comentario_invalido: "O comentário pode ter até 280 caracteres.",
   checkin_invalido: "Esse check-in não está mais disponível.",
+  dia_bloqueado: "Seu check-in de hoje foi contestado e apagado. Amanhã você faz outro.",
   checkin_proprio: "Você não pode reagir ao próprio check-in.",
   emoji_invalido: "Reação inválida.",
   proprio_checkin: "Você não pode contestar o próprio check-in.",

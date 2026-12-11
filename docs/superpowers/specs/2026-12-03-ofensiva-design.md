@@ -153,6 +153,18 @@ Os textos são gerais, sem prescrição médica.
 
 Visual escuro, simples e animado na medida certa, com comemoração ao cumprir a meta.
 
+O visual com o mascote Jab foi aprovado. Toda tela nova segue `docs/padrao-visual.md`.
+
+Fase 5, uso diário (aprovado em dezembro de 2026):
+- O autor edita a modalidade, o comentário e o treino mínimo de um check-in. A foto não muda.
+- O autor apaga um check-in a qualquer momento, e a foto sai junto. Ofensiva, pontos e ranking são
+  recalculados. Se o check-in apagado tinha contestação, não dá para fazer outro naquele dia.
+- No feed, a foto abre em tela cheia. O nome de cada membro, no feed e no ranking, abre o perfil dele,
+  com a ofensiva, os escudos, os pontos do mês e os últimos check-ins.
+- A tela inicial mostra como instalar o app, até ele ser instalado ou a pessoa dispensar o aviso.
+- Qualquer pessoa exclui a própria conta no Perfil. Isso apaga o perfil, os check-ins com as fotos,
+  as reações e as recompensas. O admin precisa transferir o cargo antes, se houver outros membros.
+
 ## 6. Arquitetura
 
 - **Next.js (App Router) + TypeScript + Tailwind.** Usa a versão estável atual, conferida na fase 1.
@@ -227,6 +239,7 @@ GitHub (se ainda não tiver), Supabase, Vercel e, se o limite de e-mails exigir,
   seja o último membro.
 - O admin pode remover um membro e gerar um novo código de convite; o código antigo deixa de valer.
 - O admin pode transferir o cargo para outro membro.
+- O admin pode mudar o nome do grupo (de 1 a 40 caracteres).
 - Quem sai ou é removido tem `saiu_em` preenchido. O histórico fica guardado e a pessoa deixa de
   participar dos cálculos do grupo a partir da semana seguinte.
 

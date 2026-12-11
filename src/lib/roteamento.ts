@@ -30,7 +30,7 @@ const ROTAS_COM_GUARDA = new Set(["/", "/checkin", "/feed", "/grupo", "/perfil",
 
 export function rotaComGuarda(caminho: string): boolean {
   const p = caminho.split(/[?#]/)[0];
-  return ROTAS_COM_GUARDA.has(p) || p.startsWith("/convite/");
+  return ROTAS_COM_GUARDA.has(p) || p.startsWith("/convite/") || p.startsWith("/membro/");
 }
 
 // Decisão do proxy: destino do redirect ou null para deixar a requisição seguir.

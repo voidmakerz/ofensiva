@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, Nunito } from "next/font/google";
+import { OuvinteInstalar } from "@/components/OuvinteInstalar";
 import "./globals.css";
 
 // Baloo 2 nos títulos (arredondada, com energia) e Nunito no texto. Servidas pelo próprio app.
@@ -18,7 +19,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR" className={`h-full antialiased ${baloo.variable} ${nunito.variable}`}>
-      <body className="flex min-h-full flex-col bg-fundo font-sans text-texto">{children}</body>
+      <body className="flex min-h-full flex-col bg-fundo font-sans text-texto">
+        <OuvinteInstalar />
+        {children}
+      </body>
     </html>
   );
 }

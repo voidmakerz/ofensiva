@@ -9,6 +9,7 @@ import { exigirAcesso } from "@/lib/grupo";
 import { falaDoJab } from "@/lib/mascote";
 import { carregarPainel } from "@/lib/regras-servidor";
 import { Apresentacao } from "./_inicio/apresentacao";
+import { AvisoInstalar } from "./_inicio/instalar";
 import { MeuPedidoDeForca, PedidosDosColegas } from "./_inicio/forca";
 import { Placar } from "./_inicio/placar";
 import { CartaoRecomendacao } from "./_inicio/recomendacao";
@@ -74,6 +75,7 @@ async function Inicio() {
       />
       <MeuPedidoDeForca forca={forca} modalidade={perfil.modalidade} />
       <CartaoRecomendacao recomendacao={painel.recomendacao} />
+      <AvisoInstalar />
       <Apresentacao nome={perfil.nome} />
     </>
   );

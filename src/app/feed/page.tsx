@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { FotoAmpliavel } from "@/components/FotoAmpliavel";
 import { Icone, ICONE_MODALIDADE } from "@/components/Icone";
 import { Jab } from "@/components/Jab";
 import { Cabecalho, Carregando, Tela } from "@/components/Tela";
@@ -8,6 +9,7 @@ import { buscarFeed, TAMANHO_PAGINA } from "@/lib/feed";
 import { formatarMomento } from "@/lib/datas";
 import { MODALIDADES } from "@/lib/modalidades";
 import { Contestar } from "./contestar";
+import { MeuCheckin } from "./meu-checkin";
 import { Reacoes } from "./reacoes";
 
 async function Conteudo({
@@ -46,12 +48,18 @@ async function Conteudo({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={c.autor.fotoUrl} alt="" className="h-11 w-11 rounded-full border-2 border-brasa object-cover" />
               ) : (
-                <span className="grid h-11 w-11 place-items-center rounded-full border-2 border-brasa bg-superficie-2 font-extrabold">
+                <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-full border-2 border-brasa bg-superficie-2 font-extrabold">
                   {(c.autor?.nome ?? "?").slice(0, 1).toUpperCase()}
                 </span>
               )}
               <div className="flex flex-1 flex-col">
-                <span className="font-extrabold">{c.autor?.nome ?? "Ex-membro"}</span>
+                {c.autor ? (
+                  <Link href={`/membro/${c.user_id}`} className="font-extrabold underline decoration-apoio/50 underline-offset-4">
+                    {c.autor.nome}
+                  </Link>
+                ) : (
+                  <span className="font-extrabold">Ex-membro</span>
+                )}
                 <span className="text-xs font-semibold text-apoio">{formatarMomento(c.criado_em, agora)}</span>
               </div>
               <span className="flex items-center gap-1 rounded-full bg-superficie-2 px-2.5 py-1 text-xs font-extrabold">
@@ -74,8 +82,11 @@ async function Conteudo({
               </p>
             )}
             {c.fotoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={c.fotoUrl} alt="Foto do check-in" loading="lazy" className="w-full rounded-2xl object-cover" />
+              <FotoAmpliavel
+                src={c.fotoUrl}
+                alt={`Foto do check-in de ${c.autor?.nome ?? "ex-membro"}`}
+                className="w-full rounded-2xl object-cover"
+              />
             ) : (
               <div className="flex aspect-square w-full items-center justify-center rounded-2xl bg-superficie-2 text-sm font-semibold text-apoio">
                 Foto indisponível
@@ -83,7 +94,16 @@ async function Conteudo({
             )}
             {c.comentario && <p className="font-semibold">{c.comentario}</p>}
             <Reacoes checkinId={c.id} reacoes={c.reacoes} meu={c.meu} />
-            <Contestar checkinId={c.id} contestei={c.contestei} pode={c.podeContestar} />
+            {c.meu ? (
+              <MeuCheckin
+                checkinId={c.id}
+                modalidade={c.modalidade}
+                comentario={c.comentario}
+                minimo={c.minimo}
+              />
+            ) : (
+              <Contestar checkinId={c.id} contestei={c.contestei} pode={c.podeContestar} />
+            )}
           </li>
         ))}
       </ul>
