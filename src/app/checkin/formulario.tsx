@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useState } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { criarClienteNavegador } from "@/lib/supabase/cliente";
-import { comprimirImagem } from "@/lib/imagem/comprimir";
+import { mensagemErroFoto } from "@/lib/imagem/formato";
+import { useFoto } from "@/lib/imagem/usar-foto";
 import { MODALIDADES, type Modalidade } from "@/lib/modalidades";
 import { caminhoFotoCheckin, MAX_COMENTARIO } from "@/lib/checkin";
 import { registrarCheckin, type EstadoCheckin } from "./acoes";
@@ -19,61 +21,47 @@ export function FormularioCheckin({ groupId, userId, modalidadeInicial }: Props)
   const [modalidade, setModalidade] = useState<Modalidade | null>(modalidadeInicial);
   const [comentario, setComentario] = useState("");
   const [minimo, setMinimo] = useState(false);
-  const [previa, setPrevia] = useState<string | null>(null);
-  const urlLocal = useRef<string | null>(null);
+  // A foto é preparada ao ser escolhida e fica guardada mesmo se o envio falhar.
+  const foto = useFoto("checkin");
 
-  // Troca a prévia e libera a URL local (blob) anterior.
-  function mostrarPrevia(arquivo: File | null) {
-    if (urlLocal.current) URL.revokeObjectURL(urlLocal.current);
-    urlLocal.current = arquivo ? URL.createObjectURL(arquivo) : null;
-    setPrevia(urlLocal.current);
-  }
-
-  useEffect(
-    () => () => {
-      if (urlLocal.current) URL.revokeObjectURL(urlLocal.current);
-    },
-    [],
-  );
-
-  // Comprime e envia a foto no navegador; o servidor só recebe o caminho.
+  // Envia a foto já comprimida pelo navegador; o servidor só recebe o caminho.
   const [estado, enviar, enviando] = useActionState(
     async (anterior: EstadoCheckin, formData: FormData): Promise<EstadoCheckin> => {
-      const arquivo = formData.get("foto");
-      formData.delete("foto");
-      if (!(arquivo instanceof File) || arquivo.size === 0) {
-        return { erro: "Escolha uma foto para o check-in." };
-      }
-
-      let comprimida: Blob;
+      let comprimida: Blob | null;
       try {
-        comprimida = await comprimirImagem(arquivo, "checkin");
-      } catch {
-        mostrarPrevia(null);
-        return { erro: "Não foi possível usar essa foto. Tente outra." };
+        comprimida = await foto.obter();
+      } catch (e) {
+        return { erro: e instanceof Error ? e.message : mensagemErroFoto("formato") };
       }
+      if (!comprimida) return { erro: "Escolha uma foto para o check-in." };
 
       const supabase = criarClienteNavegador();
       const caminho = caminhoFotoCheckin(groupId, userId, crypto.randomUUID());
-      const { error } = await supabase.storage
-        .from("checkins")
-        .upload(caminho, comprimida, { contentType: "image/jpeg" });
-      if (error) {
-        mostrarPrevia(null);
-        return { erro: "Não foi possível enviar a foto. Tente outra." };
+      try {
+        const { error } = await supabase.storage
+          .from("checkins")
+          .upload(caminho, comprimida, { contentType: "image/jpeg" });
+        if (error) return { erro: mensagemErroFoto("envio") };
+      } catch {
+        return { erro: mensagemErroFoto("envio") };
       }
       formData.set("foto_path", caminho);
 
       // Em caso de sucesso a action redireciona e não volta aqui.
-      const resultado = await registrarCheckin(anterior, formData);
+      let resultado: EstadoCheckin;
+      try {
+        resultado = await registrarCheckin(anterior, formData);
+      } catch (e) {
+        // O redirect de sucesso é uma exceção interna do Next: deixa passar.
+        unstable_rethrow(e);
+        resultado = { erro: mensagemErroFoto("envio") };
+      }
       if (resultado.erro) {
         // Foto enviada mas check-in recusado: apaga o arquivo órfão (melhor esforço).
         await supabase.storage
           .from("checkins")
           .remove([caminho])
           .catch(() => undefined);
-        // O React limpa o campo de arquivo após o erro; a prévia acompanha.
-        mostrarPrevia(null);
       }
       return resultado;
     },
@@ -85,43 +73,73 @@ export function FormularioCheckin({ groupId, userId, modalidadeInicial }: Props)
       <input type="hidden" name="modalidade" value={modalidade ?? ""} />
 
       <div className="flex flex-col gap-2">
-        <span id="rotulo-foto" className="rotulo">Foto do treino</span>
-        {/* O campo de arquivo fica escondido: a área inteira abre a câmera ou a galeria. */}
+        <span id="rotulo-foto" className="rotulo">
+          Foto do treino
+        </span>
+        {/* Os campos de arquivo ficam escondidos: a área e os botões abrem a galeria ou a câmera. */}
         <label
-          htmlFor="foto"
+          htmlFor="foto-galeria"
           className={`relative flex cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-3xl border-2 border-dashed bg-superficie font-extrabold text-apoio transition focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-brasa hover:border-apoio ${
-            previa ? "border-transparent" : "h-44 border-borda-controle"
+            foto.previa ? "border-transparent" : "h-44 border-borda-controle"
           }`}
         >
-          {previa ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={previa} alt="Prévia da foto" className="max-h-72 w-full object-cover" />
-              <span className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-fundo/85 px-3 py-1.5 text-sm text-texto">
-                <Icone nome="camera" className="h-4 w-4" />
-                Trocar foto
-              </span>
-            </>
+          {foto.previa ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={foto.previa} alt="Prévia da foto" className="max-h-72 w-full object-cover" />
+          ) : foto.situacao === "preparando" ? (
+            <span className="motion-safe:animate-pulse">Preparando a foto...</span>
           ) : (
             <>
               <Icone nome="camera" className="h-11 w-11 text-brasa" />
-              Tirar ou escolher foto
+              Escolher foto
               <span className="text-xs font-semibold">obrigatória</span>
             </>
           )}
           <input
-            id="foto"
-            aria-describedby="rotulo-foto"
-            name="foto"
+            id="foto-galeria"
+            aria-label="Escolher foto do treino na galeria"
             type="file"
             accept="image/*"
-            required
             onChange={(e) => {
-              mostrarPrevia(e.target.files?.[0] ?? null);
+              foto.escolher(e.target.files?.[0]);
+              e.target.value = ""; // permite escolher a mesma foto de novo
             }}
             className="sr-only"
           />
         </label>
+        {/* Sempre montado: leitores de tela anunciam a mudança. */}
+        <p role="status" className="sr-only">
+          {foto.situacao === "preparando" ? "Preparando a foto" : foto.situacao === "pronta" ? "Foto pronta" : ""}
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="botao-secundario cursor-pointer py-2.5 text-sm focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-brasa">
+            <Icone nome="camera" className="h-5 w-5" />
+            Tirar foto
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={(e) => {
+                foto.escolher(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+              className="sr-only"
+            />
+          </label>
+          <label
+            htmlFor="foto-galeria"
+            aria-hidden="true"
+            className="botao-secundario cursor-pointer py-2.5 text-sm"
+          >
+            <Icone nome="fotos" className="h-5 w-5" />
+            {foto.previa ? "Trocar foto" : "Galeria"}
+          </label>
+        </div>
+        {foto.erro && (
+          <p role="alert" className="mensagem-erro">
+            {foto.erro}
+          </p>
+        )}
       </div>
 
       <fieldset className="flex flex-col gap-2">
@@ -185,8 +203,21 @@ export function FormularioCheckin({ groupId, userId, modalidadeInicial }: Props)
           {estado.erro}
         </p>
       )}
-      {!modalidade && <p className="text-sm font-semibold text-apoio">Escolha o que você treinou para enviar.</p>}
-      <button type="submit" disabled={enviando || !modalidade} className="botao-principal">
+      {(!modalidade || foto.situacao !== "pronta") && (
+        <p className="text-sm font-semibold text-apoio">
+          {foto.situacao === "preparando"
+            ? "Aguarde a foto ficar pronta"
+            : foto.situacao !== "pronta"
+              ? "Escolha a foto do treino"
+              : "Escolha o que você treinou"}{" "}
+          para enviar.
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={enviando || !modalidade || foto.situacao !== "pronta"}
+        className="botao-principal"
+      >
         <Icone nome="check" />
         {enviando ? "Enviando..." : "Enviar check-in"}
       </button>

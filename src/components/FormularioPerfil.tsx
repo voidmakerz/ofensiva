@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useState } from "react";
 import { criarClienteNavegador } from "@/lib/supabase/cliente";
-import { comprimirImagem } from "@/lib/imagem/comprimir";
+import { mensagemErroFoto } from "@/lib/imagem/formato";
+import { useFoto } from "@/lib/imagem/usar-foto";
 import { MODALIDADES, type Modalidade } from "@/lib/modalidades";
 import { salvarPerfil, type EstadoPerfil } from "@/app/boas-vindas/acoes";
 import { Icone, ICONE_MODALIDADE } from "@/components/Icone";
@@ -25,46 +26,29 @@ export function FormularioPerfil({
   // Nome controlado: o React 19 limpa campos não controlados quando a action termina.
   const [nome, setNome] = useState(nomeInicial);
   const [modalidade, setModalidade] = useState<Modalidade | null>(modalidadeInicial);
-  const [previa, setPrevia] = useState<string | null>(fotoUrlInicial);
-  const urlLocal = useRef<string | null>(null);
+  // A foto é preparada ao ser escolhida; sem foto nova, vale a já salva.
+  const foto = useFoto("avatar");
+  const previa = foto.previa ?? fotoUrlInicial;
 
-  // Troca a prévia e libera a URL local (blob) anterior.
-  function mostrarPrevia(arquivo: File | null) {
-    if (urlLocal.current) URL.revokeObjectURL(urlLocal.current);
-    urlLocal.current = arquivo ? URL.createObjectURL(arquivo) : null;
-    setPrevia(urlLocal.current ?? fotoUrlInicial);
-  }
-
-  useEffect(
-    () => () => {
-      if (urlLocal.current) URL.revokeObjectURL(urlLocal.current);
-    },
-    [],
-  );
-
-  // Comprime e envia a foto no navegador; o servidor só recebe o caminho.
+  // Envia a foto já comprimida pelo navegador; o servidor só recebe o caminho.
   const [estado, enviar, enviando] = useActionState(
     async (anterior: EstadoPerfil, formData: FormData): Promise<EstadoPerfil> => {
-      const arquivo = formData.get("foto");
-      formData.delete("foto");
-      if (arquivo instanceof File && arquivo.size > 0) {
-        try {
-          const comprimida = await comprimirImagem(arquivo, "avatar");
-          const caminho = `${userId}/${crypto.randomUUID()}.jpg`;
-          const { error } = await criarClienteNavegador()
-            .storage.from("avatares")
-            .upload(caminho, comprimida, { contentType: "image/jpeg" });
-          if (error) throw error;
-          formData.set("foto_path", caminho);
-        } catch {
-          mostrarPrevia(null);
-          return { erro: "Não foi possível enviar a foto. Tente outra ou salve sem foto." };
-        }
+      let comprimida: Blob | null;
+      try {
+        comprimida = await foto.obter();
+      } catch (e) {
+        return { erro: e instanceof Error ? e.message : mensagemErroFoto("formato") };
+      }
+      if (comprimida) {
+        const caminho = `${userId}/${crypto.randomUUID()}.jpg`;
+        const { error } = await criarClienteNavegador()
+          .storage.from("avatares")
+          .upload(caminho, comprimida, { contentType: "image/jpeg" });
+        if (error) return { erro: mensagemErroFoto("envio") };
+        formData.set("foto_path", caminho);
       }
       const resultado = await salvarPerfil(anterior, formData);
-      // Com erro, o React limpa o campo de arquivo: a prévia volta para a foto salva,
-      // para ninguém salvar de novo achando que a foto nova continua escolhida.
-      if (resultado.erro) mostrarPrevia(null);
+      if (!resultado.erro) foto.limpar(); // a foto nova virou a salva
       return resultado;
     },
     { erro: null },
@@ -117,6 +101,14 @@ export function FormularioPerfil({
         {previa ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={previa} alt="Prévia da foto" className="h-16 w-16 rounded-full border-2 border-brasa object-cover" />
+        ) : foto.situacao === "preparando" ? (
+          <span
+            role="status"
+            aria-label="Preparando a foto"
+            className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-superficie-2 text-apoio motion-safe:animate-pulse"
+          >
+            <Icone nome="camera" className="h-7 w-7" />
+          </span>
         ) : (
           <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-superficie-2 text-apoio">
             <Icone nome="camera" className="h-7 w-7" />
@@ -128,16 +120,21 @@ export function FormularioPerfil({
         </span>
         <input
           id="foto"
-          name="foto"
           type="file"
           accept="image/*"
           onChange={(e) => {
-            mostrarPrevia(e.target.files?.[0] ?? null);
+            foto.escolher(e.target.files?.[0]);
+            e.target.value = ""; // permite escolher a mesma foto de novo
           }}
           className="sr-only"
         />
       </label>
 
+      {foto.erro && (
+        <p role="alert" className="mensagem-erro">
+          {foto.erro}
+        </p>
+      )}
       {estado.erro && (
         <p role="alert" className="mensagem-erro">
           {estado.erro}
@@ -145,7 +142,7 @@ export function FormularioPerfil({
       )}
       <button
         type="submit"
-        disabled={enviando || !modalidade}
+        disabled={enviando || !modalidade || foto.situacao === "preparando"}
         className="botao-principal"
       >
         {enviando ? "Salvando..." : "Salvar"}
