@@ -16,7 +16,7 @@ cp .env.example .env.local    # preencha com os valores do status
 npm run dev                   # http://localhost:3000
 ```
 
-Os e-mails com o código de login não saem de verdade no ambiente local: eles aparecem no Mailpit, em http://127.0.0.1:54324.
+Os e-mails com o código de login não saem de verdade no ambiente local: eles aparecem no Mailpit, em http://127.0.0.1:44324.
 
 Para testar no celular pela rede local, abra `http://<ip-do-computador>:3000` no navegador do celular.
 
