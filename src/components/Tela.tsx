@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { JabTreinando } from "@/components/JabTreinando";
 import { BarraAbas } from "./BarraAbas";
 import { Icone } from "./Icone";
 
@@ -56,10 +57,15 @@ export function Cabecalho({
   );
 }
 
+// Tela de carregamento: o Jab treinando e uma barra que avança enquanto a página não chega.
 export function Carregando() {
   return (
-    <p role="status" className="font-bold text-apoio motion-safe:animate-pulse">
-      Carregando...
-    </p>
+    <div role="status" className="flex flex-col items-center gap-4 py-8">
+      <JabTreinando tamanho={190} />
+      <div aria-hidden="true" className="h-2.5 w-48 overflow-hidden rounded-full bg-superficie-2">
+        <div className="barra-progresso h-full w-full rounded-full bg-brasa" />
+      </div>
+      <p className="text-sm font-bold text-apoio">Carregando...</p>
+    </div>
   );
 }

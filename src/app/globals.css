@@ -138,4 +138,26 @@
   .confete {
     display: none;
   }
+
+  /* Sem a barra andando: fica parada num meio-termo, só indicando que está carregando. */
+  .barra-progresso {
+    animation: none;
+    transform: scaleX(0.4);
+  }
+}
+
+/* A página não diz quanto falta: a barra corre rápido no começo e desacelera sem chegar ao fim.
+   Página rápida, a barra mal aparece; página lenta, ela segue avançando devagar. */
+@keyframes progresso {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.94);
+  }
+}
+
+.barra-progresso {
+  transform-origin: left center;
+  animation: progresso 14s cubic-bezier(0.08, 0.8, 0.2, 1) forwards;
 }

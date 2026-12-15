@@ -2,7 +2,7 @@
 // O casco dele é o "escudo" das regras; enrolado em bola, ele dorme na semana pausada.
 import type { Humor } from "@/lib/mascote";
 
-const C = {
+export const C = {
   casco: "#8f7b66",
   faixas: "#6f5e4d",
   pele: "#a3907a",
@@ -22,8 +22,8 @@ const C = {
 };
 
 type Ponto = readonly [number, number];
-type Olhos = "normal" | "feliz" | "preocupado" | "triste" | "firme";
-type Boca = "sorriso" | "aberta" | "ondulada" | "triste" | "firme";
+export type Olhos = "normal" | "feliz" | "preocupado" | "triste" | "firme";
+export type Boca = "sorriso" | "aberta" | "ondulada" | "triste" | "firme";
 
 const ROTULO: Record<Humor, string> = {
   feliz: "feliz",
@@ -35,7 +35,7 @@ const ROTULO: Record<Humor, string> = {
   dormindo: "dormindo enrolado",
 };
 
-function Luva({ p: [x, y] }: { p: Ponto }) {
+export function Luva({ p: [x, y] }: { p: Ponto }) {
   return (
     <>
       <circle cx={x} cy={y} r={17} fill={C.luva} />
@@ -132,22 +132,10 @@ function BocaDoJab({ tipo }: { tipo: Boca }) {
   }
 }
 
-function EmPe({
-  olhos,
-  boca,
-  luvas: [esquerda, direita],
-  bochechas = false,
-  escudo = false,
-}: {
-  olhos: Olhos;
-  boca: Boca;
-  luvas: readonly [Ponto, Ponto];
-  bochechas?: boolean;
-  escudo?: boolean;
-}) {
+// Casco, rabo, pés e barriga (sem braços nem cabeça): a animação desenha os braços por cima.
+export function CorpoDoJab({ escudo = false }: { escudo?: boolean }) {
   return (
     <>
-      <ellipse cx={100} cy={199} rx={54} ry={7} fill="#000" opacity={0.35} />
       <path d="M142 172 Q176 180 170 156" stroke={C.faixas} strokeWidth={10} fill="none" strokeLinecap="round" />
       <ellipse cx={76} cy={191} rx={17} ry={9} fill={C.faixas} />
       <ellipse cx={124} cy={191} rx={17} ry={9} fill={C.faixas} />
@@ -168,8 +156,13 @@ function EmPe({
         strokeWidth={2}
         fill="none"
       />
-      <Braco de={[64, 122]} ate={esquerda} />
-      <Braco de={[136, 122]} ate={direita} />
+    </>
+  );
+}
+
+export function CabecaDoJab({ olhos, boca, bochechas = false }: { olhos: Olhos; boca: Boca; bochechas?: boolean }) {
+  return (
+    <>
       <ellipse cx={76} cy={47} rx={7} ry={11} fill={C.pele} transform="rotate(-28 76 47)" />
       <ellipse cx={76} cy={48} rx={3} ry={6} fill={C.orelha} transform="rotate(-28 76 48)" />
       <ellipse cx={124} cy={47} rx={7} ry={11} fill={C.pele} transform="rotate(28 124 47)" />
@@ -190,6 +183,30 @@ function EmPe({
       <path d="M92 86 L108 86 M94 94 L106 94" stroke={C.focinhoRisco} strokeWidth={2} strokeLinecap="round" />
       <ellipse cx={100} cy={106} rx={6.5} ry={4.2} fill={C.nariz} />
       <BocaDoJab tipo={boca} />
+    </>
+  );
+}
+
+function EmPe({
+  olhos,
+  boca,
+  luvas: [esquerda, direita],
+  bochechas = false,
+  escudo = false,
+}: {
+  olhos: Olhos;
+  boca: Boca;
+  luvas: readonly [Ponto, Ponto];
+  bochechas?: boolean;
+  escudo?: boolean;
+}) {
+  return (
+    <>
+      <ellipse cx={100} cy={199} rx={54} ry={7} fill="#000" opacity={0.35} />
+      <CorpoDoJab escudo={escudo} />
+      <Braco de={[64, 122]} ate={esquerda} />
+      <Braco de={[136, 122]} ate={direita} />
+      <CabecaDoJab olhos={olhos} boca={boca} bochechas={bochechas} />
       <Luva p={esquerda} />
       <Luva p={direita} />
       {escudo && (
@@ -302,3 +319,4 @@ export function FalaDoJab({
     </div>
   );
 }
+
