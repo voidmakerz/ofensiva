@@ -153,6 +153,7 @@ export const carregarPainel = cache(async (): Promise<Painel | null> => {
   const { perfil, hoje, historicos, minhasRotinas, meusCheckins, meusDias, individual } = h;
   const grupo = calcularOfensivaGrupo({ membros: [...historicos.values()], hoje });
 
+  const agora = new Date();
   const semana = segundaDa(hoje);
   const diasRotina = rotinaDaSemana(minhasRotinas, semana)?.dias ?? [];
   const inicioDaContagem = metaDaSemana(minhasRotinas, semana)?.inicio ?? null;
@@ -176,7 +177,7 @@ export const carregarPainel = cache(async (): Promise<Painel | null> => {
     feitosNaSemana: meusDias.filter((d) => segundaDa(d) === semana).sort(),
     treinouHoje,
     aguardandoValidacao: meusCheckins.filter(
-      (c) => situacaoDoCheckin({ anulado: c.anulado, conta: c.conta === true, criadoEm: c.criado_em, agora: new Date() }) === "aguardando",
+      (c) => situacaoDoCheckin({ anulado: c.anulado, conta: c.conta === true, criadoEm: c.criado_em, agora }) === "aguardando",
     ).length,
     diaDeRotina,
     individual,

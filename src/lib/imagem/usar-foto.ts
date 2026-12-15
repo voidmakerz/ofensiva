@@ -77,8 +77,8 @@ export function useFoto(tipo: TipoImagem) {
     return pronta.current ? pronta.current : null;
   }
 
-  async function obterPistas(): Promise<PistasFoto | null> {
-    return pistasProntas.current ? pistasProntas.current : null;
+  function obterPistas(): Promise<PistasFoto | null> {
+    return pistasProntas.current ?? Promise.resolve(null);
   }
 
   function limpar() {

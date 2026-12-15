@@ -1,5 +1,5 @@
 begin;
-select plan(25);
+select plan(27);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'a@teste.local'),
@@ -140,6 +140,19 @@ update public.checkins set anulado = true where id = current_setting('t.c1')::uu
 select is(
   (select conta from public.checkins where id = current_setting('t.c1')::uuid),
   false, 'contestado não conta, mesmo validado');
+
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000002","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok(
+  format($$select public.validar_checkin(%L)$$, current_setting('t.c1')),
+  'checkin_anulado', 'check-in contestado não recebe validação');
+reset role;
+
+-- Foto de ontem (treino à noite postado depois da meia-noite) não é suspeita.
+update public.checkins set foto_data = data_local - 1 where id = '33333333-0000-0000-0000-000000000003';
+select is(
+  (select suspeito from public.checkins where id = '33333333-0000-0000-0000-000000000003'),
+  false, '1 dia de diferença na data da foto é tolerado');
 
 -- Apagar o check-in leva as validações junto.
 delete from public.checkins where id = current_setting('t.c1')::uuid;

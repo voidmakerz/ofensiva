@@ -29,6 +29,7 @@ const MENSAGENS: Record<string, string> = {
   validar_prazo_encerrado: "O prazo de 48 horas para validar acabou.",
   nao_pode_validar: "Só quem já era do grupo na hora do check-in pode validar.",
   ja_validou: "Você já validou esse check-in.",
+  checkin_anulado: "Esse check-in já foi contestado pelo grupo.",
   semana_invalida: "Semana inválida.",
   semana_passada: "Não dá para pausar uma semana que já passou.",
   ja_pausada: "Essa semana já está pausada.",

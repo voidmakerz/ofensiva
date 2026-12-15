@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classificarPistas, lerPistas } from "./pistas";
+import { classificarPistas, dataIsoValida, lerPistas } from "./pistas";
 
 function ascii(texto: string): number[] {
   return [...texto].map((c) => c.charCodeAt(0));
@@ -57,6 +57,8 @@ describe("lerPistas", () => {
   it("data inválida no EXIF é ignorada", () => {
     expect(lerPistas(jpegComExif(tiff("0000:00:00 00:00:00"))).dataFoto).toBeNull();
     expect(lerPistas(jpegComExif(tiff("2026:13:40 00:00:00"))).dataFoto).toBeNull();
+    // 31/02 não existe: o banco recusaria e o check-in falharia
+    expect(lerPistas(jpegComExif(tiff("2026:02:31 10:00:00"))).dataFoto).toBeNull();
   });
 
   it("imagem sem EXIF (print, baixada da internet, gerada por IA)", () => {
@@ -124,5 +126,17 @@ describe("classificarPistas", () => {
       semDados: false,
       marcaIa: false,
     });
+  });
+});
+
+describe("dataIsoValida", () => {
+  it("só aceita datas que existem", () => {
+    expect(dataIsoValida("2026-12-15")).toBe(true);
+    expect(dataIsoValida("2024-02-29")).toBe(true);
+    expect(dataIsoValida("2026-02-29")).toBe(false);
+    expect(dataIsoValida("2026-02-31")).toBe(false);
+    expect(dataIsoValida("1900-01-01")).toBe(false);
+    expect(dataIsoValida("15/12/2026")).toBe(false);
+    expect(dataIsoValida("")).toBe(false);
   });
 });

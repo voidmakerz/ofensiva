@@ -6,6 +6,7 @@ import { usuarioAtual, criarClienteServidor } from "@/lib/supabase/servidor";
 import { mensagemDeErro } from "@/lib/erros";
 import { modalidadeValida } from "@/lib/modalidades";
 import { fotoCheckinValida, validarComentario } from "@/lib/checkin";
+import { dataIsoValida } from "@/lib/imagem/pistas";
 
 export type EstadoCheckin = { erro: string | null };
 
@@ -36,7 +37,7 @@ export async function registrarCheckin(
   const supabase = await criarClienteServidor();
   const { error } = await supabase.rpc("fazer_checkin", {
     p_foto_origem: origem === "camera" || origem === "galeria" ? origem : undefined,
-    p_foto_data: /^\d{4}-\d{2}-\d{2}$/.test(data) && !Number.isNaN(Date.parse(data)) ? data : undefined,
+    p_foto_data: dataIsoValida(data) ? data : undefined,
     p_foto_sem_dados: formData.get("foto_sem_dados") === "1",
     p_foto_marca_ia: formData.get("foto_marca_ia") === "1",
     p_modalidade: modalidade,

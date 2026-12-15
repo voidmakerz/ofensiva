@@ -70,6 +70,7 @@ async function Conteudo({
             </div>
             {(c.minimo || c.situacao !== "vale" || c.pistas.length > 0 || c.validacoes > 0) && (
               <p className="flex flex-wrap gap-2">
+                <span className="sr-only">Situação: </span>
                 {c.minimo && (
                   <span className="rounded-full bg-amarelo/15 px-2.5 py-0.5 text-xs font-extrabold text-amarelo">
                     Treino mínimo
@@ -97,7 +98,8 @@ async function Conteudo({
                       p.tipo === "ok" ? "bg-verde/15 text-verde" : "bg-superficie-2 text-apoio"
                     }`}
                   >
-                    {p.tipo === "ok" ? "✓ " : "⚠ "}
+                    <span aria-hidden="true">{p.tipo === "ok" ? "✓ " : "⚠ "}</span>
+                    {p.tipo === "alerta" && <span className="sr-only">Atenção: </span>}
                     {p.texto}
                   </span>
                 ))}
@@ -130,7 +132,7 @@ async function Conteudo({
               />
             ) : (
               <div className="flex flex-col gap-3">
-                <Validar checkinId={c.id} validei={c.validei} pode={c.podeValidar} />
+                <Validar checkinId={c.id} autor={c.autor?.nome ?? "ex-membro"} validei={c.validei} pode={c.podeValidar} />
                 <Contestar checkinId={c.id} contestei={c.contestei} pode={c.podeContestar} />
               </div>
             )}

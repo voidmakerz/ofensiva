@@ -67,13 +67,23 @@ function lerTexto(v: DataView, e: Entrada): string | null {
   return texto;
 }
 
+// 'YYYY-MM-DD' que existe de verdade no calendário (31/02 não passa), de 1990 até 2100.
+// O banco recusaria uma data impossível e o check-in falharia: quem chama descarta antes.
+export function dataIsoValida(texto: string): boolean {
+  const m = texto.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return false;
+  const [ano, mes, dia] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (ano < 1990 || ano > 2100) return false;
+  const d = new Date(Date.UTC(ano, mes - 1, dia));
+  return d.getUTCFullYear() === ano && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia;
+}
+
 // "2026:12:11 07:30:00" -> "2026-12-11"
 function dataDoExif(texto: string | null): string | null {
   const m = texto?.match(/^(\d{4}):(\d{2}):(\d{2})/);
   if (!m) return null;
-  const [ano, mes, dia] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  if (ano < 1990 || mes < 1 || mes > 12 || dia < 1 || dia > 31) return null;
-  return `${m[1]}-${m[2]}-${m[3]}`;
+  const iso = `${m[1]}-${m[2]}-${m[3]}`;
+  return dataIsoValida(iso) ? iso : null;
 }
 
 // Devolve a data do EXIF ('' se não tem data) ou null se o bloco não é um TIFF válido.
@@ -142,9 +152,22 @@ export function classificarPistas({
   };
 }
 
+// EXIF, XMP e C2PA ficam no começo do JPEG e do HEIC; no PNG a marca pode vir no fim. Em arquivo
+// grande lê só as pontas, para não ter duas cópias inteiras da foto na memória do celular.
+const INICIO = 2 * 1024 * 1024;
+const FIM = 512 * 1024;
+
 export async function lerPistasDoArquivo(arquivo: Blob): Promise<LeituraFoto | null> {
   try {
-    return lerPistas(new Uint8Array(await arquivo.arrayBuffer()));
+    if (arquivo.size <= INICIO + FIM) return lerPistas(new Uint8Array(await arquivo.arrayBuffer()));
+    const [comeco, final] = await Promise.all([
+      arquivo.slice(0, INICIO).arrayBuffer(),
+      arquivo.slice(arquivo.size - FIM).arrayBuffer(),
+    ]);
+    const dados = new Uint8Array(INICIO + FIM);
+    dados.set(new Uint8Array(comeco), 0);
+    dados.set(new Uint8Array(final), INICIO);
+    return lerPistas(dados);
   } catch {
     return null;
   }

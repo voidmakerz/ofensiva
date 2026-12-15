@@ -77,6 +77,13 @@ describe("pistasVisiveis", () => {
     ]);
   });
 
+  it("1 dia de diferença (treino à noite, fuso de viagem) não é outro dia", () => {
+    expect(pistasVisiveis({ ...vazio, foto_origem: "galeria", foto_data: "2026-12-10" })).toEqual([]);
+    expect(pistasVisiveis({ ...vazio, foto_origem: "galeria", foto_data: "2026-12-09" })).toEqual([
+      { tipo: "alerta", texto: "Foto de outro dia (09/12)" },
+    ]);
+  });
+
   it("avisa sobre marca de IA, foto de outro dia e falta de dados da câmera", () => {
     expect(
       pistasVisiveis({ ...vazio, foto_origem: "galeria", foto_data: "2026-12-03", foto_marca_ia: true }),

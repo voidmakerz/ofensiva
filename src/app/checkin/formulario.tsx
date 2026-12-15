@@ -11,10 +11,11 @@ import { registrarCheckin, type EstadoCheckin } from "./acoes";
 import { Icone, ICONE_MODALIDADE } from "@/components/Icone";
 import { dataLocalSP } from "@/lib/datas";
 import type { PistasFoto } from "@/lib/imagem/pistas";
+import { fotoDeOutroDia } from "@/lib/regras/validacao-foto";
 
 // Mesma regra da coluna checkins.suspeito: avisa antes de enviar.
 function fotoSuspeita(p: PistasFoto): boolean {
-  return p.marcaIa || p.semDados || (p.fotoData !== null && p.fotoData !== dataLocalSP(new Date()));
+  return p.marcaIa || p.semDados || fotoDeOutroDia(p.fotoData, dataLocalSP(new Date()));
 }
 
 type Props = {
@@ -34,6 +35,8 @@ export function FormularioCheckin({ groupId, userId, modalidadeInicial }: Props)
   // Envia a foto já comprimida pelo navegador; o servidor só recebe o caminho.
   const [estado, enviar, enviando] = useActionState(
     async (anterior: EstadoCheckin, formData: FormData): Promise<EstadoCheckin> => {
+      // Pega as pistas junto com a foto: se a pessoa trocar a foto no meio do envio, não mistura.
+      const promessaPistas = foto.obterPistas();
       let comprimida: Blob | null;
       try {
         comprimida = await foto.obter();
@@ -53,7 +56,7 @@ export function FormularioCheckin({ groupId, userId, modalidadeInicial }: Props)
         return { erro: mensagemErroFoto("envio") };
       }
       formData.set("foto_path", caminho);
-      const pistas = await foto.obterPistas();
+      const pistas = await promessaPistas;
       if (pistas) {
         formData.set("foto_origem", pistas.origem);
         if (pistas.fotoData) formData.set("foto_data", pistas.fotoData);
@@ -149,6 +152,8 @@ export function FormularioCheckin({ groupId, userId, modalidadeInicial }: Props)
             {foto.previa ? "Trocar foto" : "Galeria"}
           </label>
         </div>
+        {/* Sempre montado: o aviso é anunciado quando aparece. */}
+        <div role="status">
         {foto.pistas && fotoSuspeita(foto.pistas) && (
           <p className="rounded-2xl border border-amarelo/40 bg-amarelo/10 px-3.5 py-2.5 text-sm font-semibold text-amarelo">
             {foto.pistas.marcaIa
@@ -159,6 +164,7 @@ export function FormularioCheckin({ groupId, userId, modalidadeInicial }: Props)
             Pode enviar: ela só passa a contar quando um colega do grupo tocar em “Vale!”.
           </p>
         )}
+        </div>
         {foto.erro && (
           <p role="alert" className="mensagem-erro">
             {foto.erro}
