@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { comprimirImagem } from "./comprimir";
 import { ErroFoto, mensagemErroFoto, type TipoImagem } from "./formato";
+import { classificarPistas, lerPistasDoArquivo, type OrigemFoto, type PistasFoto } from "./pistas";
 
 export type SituacaoFoto = "vazia" | "preparando" | "pronta" | "erro";
 
@@ -13,6 +14,9 @@ export function useFoto(tipo: TipoImagem) {
   const [previa, setPrevia] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const pronta = useRef<Promise<Blob> | null>(null);
+  // Pistas da foto do check-in, lidas do arquivo original (a compressão apaga esses dados).
+  const [pistas, setPistas] = useState<PistasFoto | null>(null);
+  const pistasProntas = useRef<Promise<PistasFoto | null> | null>(null);
   const urlPrevia = useRef<string | null>(null);
   const vivo = useRef(true);
 
@@ -33,9 +37,22 @@ export function useFoto(tipo: TipoImagem) {
     [],
   );
 
-  function escolher(arquivo: File | null | undefined) {
+  function escolher(arquivo: File | null | undefined, origem?: OrigemFoto) {
     if (!arquivo) return;
     setErro(null);
+    setPistas(null);
+    if (tipo === "checkin" && origem) {
+      const agora = new Date();
+      const lendo = lerPistasDoArquivo(arquivo).then((leitura) =>
+        classificarPistas({ origem, leitura, modificadaEm: arquivo.lastModified, agora }),
+      );
+      pistasProntas.current = lendo;
+      lendo.then((p) => {
+        if (vivo.current && pistasProntas.current === lendo) setPistas(p);
+      });
+    } else {
+      pistasProntas.current = null;
+    }
     setSituacao("preparando");
     const promessa = comprimirImagem(arquivo, tipo);
     pronta.current = promessa;
@@ -60,12 +77,18 @@ export function useFoto(tipo: TipoImagem) {
     return pronta.current ? pronta.current : null;
   }
 
+  async function obterPistas(): Promise<PistasFoto | null> {
+    return pistasProntas.current ? pistasProntas.current : null;
+  }
+
   function limpar() {
     pronta.current = null;
+    pistasProntas.current = null;
+    setPistas(null);
     trocarPrevia(null);
     setErro(null);
     setSituacao("vazia");
   }
 
-  return { situacao, previa, erro, escolher, obter, limpar };
+  return { situacao, previa, erro, pistas, escolher, obter, obterPistas, limpar };
 }

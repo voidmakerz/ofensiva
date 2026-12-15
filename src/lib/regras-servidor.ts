@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { situacaoDoCheckin } from "@/lib/regras/validacao-foto";
 import { criarClienteServidor, usuarioAtual } from "@/lib/supabase/servidor";
 import { dataLocalSP } from "@/lib/datas";
 import { buscarMeuGrupo } from "@/lib/grupo";
@@ -17,6 +18,7 @@ export type Painel = {
   inicioDaContagem: DataISO | null; // 1º dia que conta nesta semana (null: semana não conta)
   feitosNaSemana: DataISO[]; // dias com check-in nesta semana
   treinouHoje: boolean;
+  aguardandoValidacao: number; // meus check-ins com foto suspeita ainda no prazo, sem validação
   diaDeRotina: boolean; // hoje é um dia marcado na rotina e a semana já conta
   individual: EstadoOfensiva;
   grupo: EstadoGrupo;
@@ -63,9 +65,9 @@ function periodo(m: { entrou_em: string; saiu_em: string | null }): Periodo {
   };
 }
 
-// Só entram os check-ins que valem: os anulados por contestação (seção 4.3) ficam de fora.
-// O banco marca anulado com a regra de checkinValido (contestacoes * 2 > base).
-const vale = (c: { anulado: boolean }) => !c.anulado;
+// Só entram os check-ins que valem: fora os anulados por contestação (seção 4.3) e as fotos
+// suspeitas que ninguém validou. O banco calcula "conta" com a regra de checkinConta.
+const vale = (c: { conta: boolean | null }) => c.conta === true;
 
 // Tudo o que as regras precisam, lido uma vez por requisição (tela inicial, ranking, medalhas).
 export const carregarHistorico = cache(async () => {
@@ -96,7 +98,7 @@ export const carregarHistorico = cache(async () => {
       (de, ate) =>
         supabase
           .from("checkins")
-          .select("user_id, data_local, anulado")
+          .select("user_id, data_local, conta")
           .eq("group_id", grupoId).order("id").range(de, ate),
       "check-ins do grupo",
     ),
@@ -104,7 +106,7 @@ export const carregarHistorico = cache(async () => {
       (de, ate) =>
         supabase
           .from("checkins")
-          .select("data_local, anulado")
+          .select("data_local, conta, anulado, criado_em")
           .eq("user_id", usuario.id).order("id").range(de, ate),
       "meus check-ins",
     ),
@@ -173,6 +175,9 @@ export const carregarPainel = cache(async (): Promise<Painel | null> => {
     inicioDaContagem,
     feitosNaSemana: meusDias.filter((d) => segundaDa(d) === semana).sort(),
     treinouHoje,
+    aguardandoValidacao: meusCheckins.filter(
+      (c) => situacaoDoCheckin({ anulado: c.anulado, conta: c.conta === true, criadoEm: c.criado_em, agora: new Date() }) === "aguardando",
+    ).length,
     diaDeRotina,
     individual,
     grupo,

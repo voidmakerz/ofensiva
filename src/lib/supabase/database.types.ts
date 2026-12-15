@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "checkins": {
                   Row: {
-                    "anulado": boolean,"base_contestacao": number,"comentario": string | null,"contestacoes": number,"criado_em": string,"data_local": string,"foto_path": string,"group_id": string,"id": string,"minimo": boolean,"modalidade": string,"user_id": string
+                    "anulado": boolean,"base_contestacao": number,"comentario": string | null,"conta": boolean | null,"contestacoes": number,"criado_em": string,"data_local": string,"foto_data": string | null,"foto_marca_ia": boolean,"foto_origem": string | null,"foto_path": string,"foto_sem_dados": boolean,"group_id": string,"id": string,"minimo": boolean,"modalidade": string,"suspeito": boolean | null,"user_id": string,"validacoes": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "anulado"?: boolean,"base_contestacao"?: number,"comentario"?: string | null,"contestacoes"?: number,"criado_em"?: string,"data_local": string,"foto_path": string,"group_id": string,"id"?: string,"minimo"?: boolean,"modalidade": string,"user_id": string
+                    "anulado"?: boolean,"base_contestacao"?: number,"comentario"?: string | null,"conta"?: never,"contestacoes"?: number,"criado_em"?: string,"data_local": string,"foto_data"?: string | null,"foto_marca_ia"?: boolean,"foto_origem"?: string | null,"foto_path": string,"foto_sem_dados"?: boolean,"group_id": string,"id"?: string,"minimo"?: boolean,"modalidade": string,"suspeito"?: never,"user_id": string,"validacoes"?: number
                   }
                   Update: {
-                    "anulado"?: boolean,"base_contestacao"?: number,"comentario"?: string | null,"contestacoes"?: number,"criado_em"?: string,"data_local"?: string,"foto_path"?: string,"group_id"?: string,"id"?: string,"minimo"?: boolean,"modalidade"?: string,"user_id"?: string
+                    "anulado"?: boolean,"base_contestacao"?: number,"comentario"?: string | null,"conta"?: never,"contestacoes"?: number,"criado_em"?: string,"data_local"?: string,"foto_data"?: string | null,"foto_marca_ia"?: boolean,"foto_origem"?: string | null,"foto_path"?: string,"foto_sem_dados"?: boolean,"group_id"?: string,"id"?: string,"minimo"?: boolean,"modalidade"?: string,"suspeito"?: never,"user_id"?: string,"validacoes"?: number
                   }
                   Relationships: [
                     {
@@ -255,6 +255,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"validacoes": {
+                  Row: {
+                    "checkin_id": string,"criado_em": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checkin_id": string,"criado_em"?: string,"user_id": string
+                  }
+                  Update: {
+                    "checkin_id"?: string,"criado_em"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "validacoes_checkin_id_fkey"
+      columns: ["checkin_id"]
+isOneToOne: false
+      referencedRelation: "checkins"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -331,15 +351,22 @@ isOneToOne: false
               "anulado": boolean,
 "base_contestacao": number,
 "comentario": string | null,
+"conta": boolean | null,
 "contestacoes": number,
 "criado_em": string,
 "data_local": string,
+"foto_data": string | null,
+"foto_marca_ia": boolean,
+"foto_origem": string | null,
 "foto_path": string,
+"foto_sem_dados": boolean,
 "group_id": string,
 "id": string,
 "minimo": boolean,
 "modalidade": string,
-"user_id": string
+"suspeito": boolean | null,
+"user_id": string,
+"validacoes": number
             }
                           SetofOptions: {
         from: "*"
@@ -368,19 +395,26 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "fazer_checkin":
-{ Args: { "p_comentario": string,"p_foto_path": string,"p_minimo": boolean,"p_modalidade": string }; Returns: {
+{ Args: { "p_comentario": string,"p_foto_data"?: string,"p_foto_marca_ia"?: boolean,"p_foto_origem"?: string,"p_foto_path": string,"p_foto_sem_dados"?: boolean,"p_minimo": boolean,"p_modalidade": string }; Returns: {
               "anulado": boolean,
 "base_contestacao": number,
 "comentario": string | null,
+"conta": boolean | null,
 "contestacoes": number,
 "criado_em": string,
 "data_local": string,
+"foto_data": string | null,
+"foto_marca_ia": boolean,
+"foto_origem": string | null,
 "foto_path": string,
+"foto_sem_dados": boolean,
 "group_id": string,
 "id": string,
 "minimo": boolean,
 "modalidade": string,
-"user_id": string
+"suspeito": boolean | null,
+"user_id": string,
+"validacoes": number
             }
                           SetofOptions: {
         from: "*"
@@ -464,6 +498,9 @@ isOneToOne: false
                            },
 "transferir_admin":
 { Args: { "p_user_id": string }; Returns: undefined
+                           },
+"validar_checkin":
+{ Args: { "p_checkin_id": string }; Returns: undefined
                            }
           }
           Enums: {

@@ -91,7 +91,7 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
                   <FotoAmpliavel
                     src={c.fotoUrl}
                     alt={`Check-in de ${formatarDia(c.data_local)}`}
-                    className={`aspect-square w-full rounded-2xl object-cover ${c.anulado ? "opacity-40" : ""}`}
+                    className={`aspect-square w-full rounded-2xl object-cover ${c.conta ? "" : "opacity-40"}`}
                   />
                 ) : (
                   <div className="grid aspect-square w-full place-items-center rounded-2xl bg-superficie-2 text-xs font-semibold text-apoio">
@@ -100,7 +100,7 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
                 )}
                 <span className="text-center text-xs font-bold text-apoio">
                   {formatarDia(c.data_local)}
-                  {c.anulado && <span className="block text-perigo">Não vale</span>}
+                  {!c.conta && <span className="block text-perigo">{c.anulado ? "Não vale" : "Sem validação"}</span>}
                 </span>
               </li>
             ))}

@@ -64,6 +64,20 @@ async function Inicio() {
         </Link>
       )}
 
+      {painel.aguardandoValidacao > 0 && (
+        <Link
+          href="/feed"
+          className="flex items-center gap-3 rounded-2xl border border-amarelo/40 bg-amarelo/10 px-4 py-3 text-sm font-extrabold text-amarelo"
+        >
+          <Icone nome="fotos" />
+          <span className="flex-1">
+            {painel.aguardandoValidacao === 1
+              ? "1 check-in aguardando validação: peça para um colega tocar em “Vale!” no feed."
+              : `${painel.aguardandoValidacao} check-ins aguardando validação: peça para um colega validar no feed.`}
+          </span>
+          <Icone nome="seta" className="h-5 w-5" />
+        </Link>
+      )}
       <MinhaSemana painel={painel} />
       <Placar
         ofensiva={painel.individual.ofensiva}

@@ -9,6 +9,13 @@ import { MODALIDADES, type Modalidade } from "@/lib/modalidades";
 import { caminhoFotoCheckin, MAX_COMENTARIO } from "@/lib/checkin";
 import { registrarCheckin, type EstadoCheckin } from "./acoes";
 import { Icone, ICONE_MODALIDADE } from "@/components/Icone";
+import { dataLocalSP } from "@/lib/datas";
+import type { PistasFoto } from "@/lib/imagem/pistas";
+
+// Mesma regra da coluna checkins.suspeito: avisa antes de enviar.
+function fotoSuspeita(p: PistasFoto): boolean {
+  return p.marcaIa || p.semDados || (p.fotoData !== null && p.fotoData !== dataLocalSP(new Date()));
+}
 
 type Props = {
   groupId: string;
@@ -46,6 +53,13 @@ export function FormularioCheckin({ groupId, userId, modalidadeInicial }: Props)
         return { erro: mensagemErroFoto("envio") };
       }
       formData.set("foto_path", caminho);
+      const pistas = await foto.obterPistas();
+      if (pistas) {
+        formData.set("foto_origem", pistas.origem);
+        if (pistas.fotoData) formData.set("foto_data", pistas.fotoData);
+        if (pistas.semDados) formData.set("foto_sem_dados", "1");
+        if (pistas.marcaIa) formData.set("foto_marca_ia", "1");
+      }
 
       // Em caso de sucesso a action redireciona e não volta aqui.
       let resultado: EstadoCheckin;
@@ -101,7 +115,7 @@ export function FormularioCheckin({ groupId, userId, modalidadeInicial }: Props)
             type="file"
             accept="image/*"
             onChange={(e) => {
-              foto.escolher(e.target.files?.[0]);
+              foto.escolher(e.target.files?.[0], "galeria");
               e.target.value = ""; // permite escolher a mesma foto de novo
             }}
             className="sr-only"
@@ -120,7 +134,7 @@ export function FormularioCheckin({ groupId, userId, modalidadeInicial }: Props)
               accept="image/*"
               capture="environment"
               onChange={(e) => {
-                foto.escolher(e.target.files?.[0]);
+                foto.escolher(e.target.files?.[0], "camera");
                 e.target.value = "";
               }}
               className="sr-only"
@@ -135,6 +149,16 @@ export function FormularioCheckin({ groupId, userId, modalidadeInicial }: Props)
             {foto.previa ? "Trocar foto" : "Galeria"}
           </label>
         </div>
+        {foto.pistas && fotoSuspeita(foto.pistas) && (
+          <p className="rounded-2xl border border-amarelo/40 bg-amarelo/10 px-3.5 py-2.5 text-sm font-semibold text-amarelo">
+            {foto.pistas.marcaIa
+              ? "Essa imagem tem marca de feita por IA."
+              : foto.pistas.semDados
+                ? "Essa foto não tem os dados da câmera."
+                : "Essa foto parece ser de outro dia."}{" "}
+            Pode enviar: ela só passa a contar quando um colega do grupo tocar em “Vale!”.
+          </p>
+        )}
         {foto.erro && (
           <p role="alert" className="mensagem-erro">
             {foto.erro}

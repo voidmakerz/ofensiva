@@ -9,6 +9,7 @@ import { buscarFeed, TAMANHO_PAGINA } from "@/lib/feed";
 import { formatarMomento } from "@/lib/datas";
 import { MODALIDADES } from "@/lib/modalidades";
 import { Contestar } from "./contestar";
+import { Validar } from "./validar";
 import { MeuCheckin } from "./meu-checkin";
 import { Reacoes } from "./reacoes";
 
@@ -67,16 +68,42 @@ async function Conteudo({
                 {MODALIDADES.find((m) => m.valor === c.modalidade)?.rotulo ?? c.modalidade}
               </span>
             </div>
-            {(c.minimo || !c.vale) && (
+            {(c.minimo || c.situacao !== "vale" || c.pistas.length > 0 || c.validacoes > 0) && (
               <p className="flex flex-wrap gap-2">
                 {c.minimo && (
                   <span className="rounded-full bg-amarelo/15 px-2.5 py-0.5 text-xs font-extrabold text-amarelo">
                     Treino mínimo
                   </span>
                 )}
-                {!c.vale && (
+                {c.situacao === "contestado" && (
                   <span className="rounded-full bg-perigo/15 px-2.5 py-0.5 text-xs font-extrabold text-perigo">
                     Não vale (contestado)
+                  </span>
+                )}
+                {c.situacao === "aguardando" && (
+                  <span className="rounded-full bg-amarelo/15 px-2.5 py-0.5 text-xs font-extrabold text-amarelo">
+                    Aguardando validação
+                  </span>
+                )}
+                {c.situacao === "nao_validado" && (
+                  <span className="rounded-full bg-perigo/15 px-2.5 py-0.5 text-xs font-extrabold text-perigo">
+                    Não vale (ninguém validou)
+                  </span>
+                )}
+                {c.pistas.map((p) => (
+                  <span
+                    key={p.texto}
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
+                      p.tipo === "ok" ? "bg-verde/15 text-verde" : "bg-superficie-2 text-apoio"
+                    }`}
+                  >
+                    {p.tipo === "ok" ? "✓ " : "⚠ "}
+                    {p.texto}
+                  </span>
+                ))}
+                {c.validacoes > 0 && (
+                  <span className="rounded-full bg-verde/15 px-2.5 py-0.5 text-xs font-extrabold text-verde">
+                    Validado por {c.validacoes}
                   </span>
                 )}
               </p>
@@ -102,7 +129,10 @@ async function Conteudo({
                 minimo={c.minimo}
               />
             ) : (
-              <Contestar checkinId={c.id} contestei={c.contestei} pode={c.podeContestar} />
+              <div className="flex flex-col gap-3">
+                <Validar checkinId={c.id} validei={c.validei} pode={c.podeValidar} />
+                <Contestar checkinId={c.id} contestei={c.contestei} pode={c.podeContestar} />
+              </div>
             )}
           </li>
         ))}

@@ -30,8 +30,15 @@ export async function registrarCheckin(
     return { erro: "Não foi possível usar essa foto. Tente outra." };
   }
 
+  // Pistas da foto lidas no celular: só ajudam o grupo; valores estranhos viram "sem pista".
+  const origem = String(formData.get("foto_origem") ?? "");
+  const data = String(formData.get("foto_data") ?? "");
   const supabase = await criarClienteServidor();
   const { error } = await supabase.rpc("fazer_checkin", {
+    p_foto_origem: origem === "camera" || origem === "galeria" ? origem : undefined,
+    p_foto_data: /^\d{4}-\d{2}-\d{2}$/.test(data) && !Number.isNaN(Date.parse(data)) ? data : undefined,
+    p_foto_sem_dados: formData.get("foto_sem_dados") === "1",
+    p_foto_marca_ia: formData.get("foto_marca_ia") === "1",
     p_modalidade: modalidade,
     // A RPC apara e transforma vazio em null.
     p_comentario: comentario.valor ?? "",

@@ -50,6 +50,22 @@ export async function contestarCheckin(checkinId: string): Promise<{ erro: strin
   return { erro: null };
 }
 
+// Validar muda a contagem (foto suspeita passa a contar): renderiza de novo o feed e o início.
+export async function validarCheckin(checkinId: string): Promise<{ erro: string | null }> {
+  if (typeof checkinId !== "string" || !UUID.test(checkinId)) {
+    return { erro: mensagemDeErro({ message: "checkin_invalido" }) };
+  }
+  const usuario = await usuarioAtual();
+  if (!usuario) return { erro: mensagemDeErro({ message: "nao_autenticado" }) };
+
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("validar_checkin", { p_checkin_id: checkinId });
+  if (error) return { erro: mensagemDeErro(error) };
+  revalidatePath("/feed");
+  revalidatePath("/");
+  return { erro: null };
+}
+
 // Editar não muda a contagem: só o feed precisa ser renderizado de novo.
 export async function editarCheckin(
   checkinId: string,
